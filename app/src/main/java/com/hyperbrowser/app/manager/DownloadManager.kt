@@ -303,7 +303,7 @@ class DownloadManager(
                     } else {
                         val status = cursor.getInt(cursor.getColumnIndexOrThrow(SystemDownloadManager.COLUMN_STATUS))
                         val downloaded = cursor.getLong(cursor.getColumnIndexOrThrow(SystemDownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR))
-                        val total = cursor.getLong(cursor.getColumnIndexOrThrow(SystemDownloadManager.COLUMN_TOTAL_BYTES_SIZE))
+                        val total = cursor.getLong(cursor.getColumnIndexOrThrow(SystemDownloadManager.COLUMN_TOTAL_SIZE_BYTES))
                         val reason = cursor.getInt(cursor.getColumnIndexOrThrow(SystemDownloadManager.COLUMN_REASON))
                         when (status) {
                             SystemDownloadManager.STATUS_RUNNING, SystemDownloadManager.STATUS_PENDING, SystemDownloadManager.STATUS_PAUSED -> {

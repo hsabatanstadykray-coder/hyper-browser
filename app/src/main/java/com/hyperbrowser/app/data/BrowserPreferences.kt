@@ -4,9 +4,11 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanOrNull
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.stringOrNull
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
@@ -125,33 +127,33 @@ class BrowserPreferences(context: Context) {
         homepageOption = enumOf(stringOrNull(K.HOMEPAGE), HomepageOption.HYPER_HOME),
         customHomepageUrl = stringOrNull(K.CUSTOM_HOME) ?: "",
         searchEngine = enumOf(stringOrNull(K.SEARCH_ENGINE), SearchEngine.GOOGLE),
-        searchSuggestions = boolOrNull(K.SEARCH_SUGGESTIONS) ?: true,
-        showFullUrl = boolOrNull(K.SHOW_FULL_URL) ?: true,
-        showSecurityIndicator = boolOrNull(K.SHOW_SECURITY) ?: true,
+        searchSuggestions = booleanOrNull(K.SEARCH_SUGGESTIONS) ?: true,
+        showFullUrl = booleanOrNull(K.SHOW_FULL_URL) ?: true,
+        showSecurityIndicator = booleanOrNull(K.SHOW_SECURITY) ?: true,
         startupBehavior = enumOf(stringOrNull(K.STARTUP), StartupBehavior.HOME),
-        javaScriptEnabled = boolOrNull(K.JS) ?: true,
-        cookiesEnabled = boolOrNull(K.COOKIES) ?: true,
-        thirdPartyCookies = boolOrNull(K.THIRD_PARTY) ?: true,
-        websiteStorage = boolOrNull(K.STORAGE) ?: true,
-        hardwareAcceleration = boolOrNull(K.HW_ACCEL) ?: true,
-        doNotTrack = boolOrNull(K.DNT) ?: false,
-        safeBrowsing = boolOrNull(K.SAFE_BROWSING) ?: true,
-        popupBlocking = boolOrNull(K.POPUP_BLOCK) ?: true,
-        adBlockEnabled = boolOrNull(K.AD_BLOCK) ?: true,
-        desktopModeDefault = boolOrNull(K.DESKTOP_MODE) ?: false,
+        javaScriptEnabled = booleanOrNull(K.JS) ?: true,
+        cookiesEnabled = booleanOrNull(K.COOKIES) ?: true,
+        thirdPartyCookies = booleanOrNull(K.THIRD_PARTY) ?: true,
+        websiteStorage = booleanOrNull(K.STORAGE) ?: true,
+        hardwareAcceleration = booleanOrNull(K.HW_ACCEL) ?: true,
+        doNotTrack = booleanOrNull(K.DNT) ?: false,
+        safeBrowsing = booleanOrNull(K.SAFE_BROWSING) ?: true,
+        popupBlocking = booleanOrNull(K.POPUP_BLOCK) ?: true,
+        adBlockEnabled = booleanOrNull(K.AD_BLOCK) ?: true,
+        desktopModeDefault = booleanOrNull(K.DESKTOP_MODE) ?: false,
         fontSize = enumOf(stringOrNull(K.FONT_SIZE), FontSizeOption.MEDIUM),
-        showPromoBanner = boolOrNull(K.PROMO_BANNER) ?: true,
-        showShortcuts = boolOrNull(K.SHOW_SHORTCUTS) ?: true,
-        showQuickAccess = boolOrNull(K.SHOW_QUICK_ACCESS) ?: true,
+        showPromoBanner = booleanOrNull(K.PROMO_BANNER) ?: true,
+        showShortcuts = booleanOrNull(K.SHOW_SHORTCUTS) ?: true,
+        showQuickAccess = booleanOrNull(K.SHOW_QUICK_ACCESS) ?: true,
         wallpaper = enumOf(stringOrNull(K.WALLPAPER), WallpaperStyle.NEBULA),
-        compactToolbar = boolOrNull(K.COMPACT_TOOLBAR) ?: false,
-        askBeforeDownload = boolOrNull(K.ASK_DOWNLOAD) ?: true,
-        downloadNotifications = boolOrNull(K.DOWNLOAD_NOTIFS) ?: true,
-        wifiOnlyDownloads = boolOrNull(K.WIFI_ONLY) ?: false,
+        compactToolbar = booleanOrNull(K.COMPACT_TOOLBAR) ?: false,
+        askBeforeDownload = booleanOrNull(K.ASK_DOWNLOAD) ?: true,
+        downloadNotifications = booleanOrNull(K.DOWNLOAD_NOTIFS) ?: true,
+        wifiOnlyDownloads = booleanOrNull(K.WIFI_ONLY) ?: false,
         downloadLocation = enumOf(stringOrNull(K.DOWNLOAD_LOCATION), DownloadLocation.PUBLIC_DOWNLOADS),
         downloadTreeUri = stringOrNull(K.DOWNLOAD_TREE_URI) ?: "",
         downloadTreeName = stringOrNull(K.DOWNLOAD_TREE_NAME) ?: "",
-        incognitoBlockScreenshots = boolOrNull(K.INCOGNITO_BLOCK_SHOTS) ?: true,
+        incognitoBlockScreenshots = booleanOrNull(K.INCOGNITO_BLOCK_SHOTS) ?: true,
         sitePermissionsJson = stringOrNull(K.SITE_PERMISSIONS) ?: "{}"
     )
 

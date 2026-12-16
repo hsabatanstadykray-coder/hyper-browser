@@ -59,6 +59,8 @@ fun PlanetOrbitArt(
         label = "planet_pulse"
     )
 
+    val starSeed = remember { (0 until 26).map { i -> Triple((i * 37 % 100) / 100f, (i * 61 % 100) / 100f, (i % 3 + 1) * 0.9f) } }
+
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
@@ -80,7 +82,6 @@ fun PlanetOrbitArt(
         )
 
         // Stars
-        val starSeed = remember { (0 until 26).map { i -> Triple((i * 37 % 100) / 100f, (i * 61 % 100) / 100f, (i % 3 + 1) * 0.9f) } }
         starSeed.forEach { (fx, fy, radius) ->
             val twinkle = 0.35f + 0.45f * ((sin((angle * 0.06f + fx * 6f).toDouble()).toFloat() + 1f) / 2f)
             drawCircle(
