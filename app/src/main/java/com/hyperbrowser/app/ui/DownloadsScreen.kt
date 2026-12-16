@@ -176,6 +176,7 @@ fun DownloadsScreen(
                             progress = progress[record.id],
                             onOpen = { onOpen(record) },
                             onShare = { onShare(record) },
+                            onRetry = { onRetry(record) },
                             onCancel = { onCancel(record) },
                             onDelete = { onDelete(record) }
                         )
@@ -224,6 +225,7 @@ private fun DownloadCard(
     progress: DownloadProgress?,
     onOpen: () -> Unit,
     onShare: () -> Unit,
+    onRetry: () -> Unit,
     onCancel: () -> Unit,
     onDelete: () -> Unit
 ) {
