@@ -594,6 +594,7 @@ private fun IncognitoSession(activity: IncognitoActivity, settings: BrowserSetti
                                 isIncognito = true,
                                 onOpen = {},
                                 onShare = {},
+                                onRetry = {},
                                 onCancel = {},
                                 onDelete = {},
                                 onDeleteAll = {},

@@ -521,6 +521,7 @@ fun AppRoot(
                                 isIncognito = false,
                                 onOpen = { record -> container.downloads.open(activity, record) },
                                 onShare = { record -> container.downloads.share(activity, record) },
+                                onRetry = { record -> container.downloads.retry(record) },
                                 onCancel = { record -> container.downloads.cancel(record) },
                                 onDelete = { record -> container.downloads.delete(record) },
                                 onDeleteAll = { container.downloads.deleteAll() },

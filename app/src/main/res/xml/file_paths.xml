@@ -3,6 +3,9 @@
     <external-files-path
         name="external_files"
         path="." />
+    <external-path
+        name="external_public"
+        path="Download/HyperBrowser/" />
     <external-cache-path
         name="external_cache"
         path="." />

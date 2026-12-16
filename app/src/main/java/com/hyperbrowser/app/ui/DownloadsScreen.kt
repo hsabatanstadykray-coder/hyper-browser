@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.InsertDriveFile
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.PictureAsPdf
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -107,6 +108,7 @@ fun DownloadsScreen(
     isIncognito: Boolean,
     onOpen: (DownloadEntity) -> Unit,
     onShare: (DownloadEntity) -> Unit,
+    onRetry: (DownloadEntity) -> Unit,
     onCancel: (DownloadEntity) -> Unit,
     onDelete: (DownloadEntity) -> Unit,
     onDeleteAll: () -> Unit,
@@ -338,6 +340,9 @@ private fun DownloadCard(
                 if (record.status == DownloadStatus.COMPLETED) {
                     ActionChip(icon = visual.icon, label = "Open", tint = colors.primary, onClick = onOpen)
                     ActionChip(icon = Icons.Default.Share, label = "Share", tint = colors.blue, onClick = onShare)
+                }
+                if (record.status == DownloadStatus.FAILED) {
+                    ActionChip(icon = Icons.Default.Refresh, label = "Retry", tint = colors.success, onClick = onRetry)
                 }
                 ActionChip(icon = Icons.Default.Delete, label = "Delete", tint = colors.error, onClick = onDelete)
             }

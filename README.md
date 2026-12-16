@@ -6,7 +6,7 @@
 
 ## Download
 
-- **Direct APK:** [HyperBrowser-1.0.0.apk](../../releases/latest/download/HyperBrowser-1.0.0.apk)
+- **Direct APK:** [HyperBrowser-1.0.1.apk](../../releases/latest/download/HyperBrowser-1.0.1.apk)
 - **All releases:** [Releases page](../../releases/latest)
 
 Requires Android 8.0 (API 26) or newer. minSdk 26, targetSdk/compileSdk 35.
@@ -86,7 +86,7 @@ export HB_KEY_PASSWORD=your-key-password
 ./gradlew :app:assembleRelease
 ```
 
-Release APKs and the AAB are produced automatically by GitHub Actions (`.github/workflows/android.yml`) and attached to the `v1.0.0` release.
+Release APKs and the AAB are produced automatically by GitHub Actions (`.github/workflows/android.yml`) and attached to the `v1.0.1` release.
 
 ### Signing secrets for CI
 

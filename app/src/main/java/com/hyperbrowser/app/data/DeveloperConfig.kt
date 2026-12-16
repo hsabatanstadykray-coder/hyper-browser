@@ -15,5 +15,5 @@ object DeveloperConfig {
     const val RATE_APP_URL = "https://play.google.com/store/apps/details?id=com.hyperbrowser.app"
     const val LEARN_MORE_URL = "$GITHUB_REPO#readme"
     const val COPYRIGHT_YEAR = "2026"
-    const val VERSION_NAME = "1.0.0"
+    const val VERSION_NAME = "1.0.1"
 }

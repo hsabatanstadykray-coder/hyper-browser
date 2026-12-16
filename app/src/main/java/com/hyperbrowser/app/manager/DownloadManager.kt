@@ -1,37 +1,51 @@
 package com.hyperbrowser.app.manager
 
 import android.app.Application
-import android.app.DownloadManager as SystemDownloadManager
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
+import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.os.StatFs
+import android.os.SystemClock
 import android.provider.MediaStore
 import android.webkit.CookieManager
 import androidx.core.content.FileProvider
 import androidx.documentfile.provider.DocumentFile
 import com.hyperbrowser.app.data.BrowserPreferences
+import com.hyperbrowser.app.data.BrowserSettings
 import com.hyperbrowser.app.data.DestinationType
 import com.hyperbrowser.app.data.DownloadDao
 import com.hyperbrowser.app.data.DownloadEntity
 import com.hyperbrowser.app.data.DownloadLocation
 import com.hyperbrowser.app.data.DownloadStatus
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.Request
 import java.io.File
+import java.io.IOException
+import java.io.OutputStream
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.TimeUnit
+import javax.net.ssl.SSLException
+import kotlin.coroutines.coroutineContext
 
 data class PendingDownload(
     val url: String,
@@ -50,8 +64,12 @@ data class DownloadProgress(
 )
 
 /**
- * Real download engine built on top of Android's DownloadManager.
- * Metadata and history are persisted with Room; progress is polled from the system.
+ * Self-contained HTTP download engine.
+ *
+ * Files are streamed with OkHttp straight into MediaStore (Android 10+), the public
+ * Downloads folder (Android 8-9), app storage or a SAF folder chosen by the user.
+ * It does not depend on the system DownloadManager, which keeps failing with
+ * ERROR_UNKNOWN (code 1000) on some devices and ROMs.
  */
 class DownloadManager(
     private val app: Application,
@@ -71,19 +89,31 @@ class DownloadManager(
     private val _events = MutableSharedFlow<String>(extraBufferCapacity = 24)
     val events: SharedFlow<String> = _events
 
-    private val system: SystemDownloadManager
-        get() = app.getSystemService(Context.DOWNLOAD_SERVICE) as SystemDownloadManager
+    private val jobs = ConcurrentHashMap<Long, Job>()
 
-    private val mutex = Mutex()
+    private val client: OkHttpClient = OkHttpClient.Builder()
+        .connectTimeout(30, TimeUnit.SECONDS)
+        .readTimeout(90, TimeUnit.SECONDS)
+        .writeTimeout(90, TimeUnit.SECONDS)
+        .followRedirects(true)
+        .followSslRedirects(true)
+        .retryOnConnectionFailure(true)
+        .build()
 
     init {
+        // Any record still marked as active belongs to a previous process: the download
+        // job died with it, so surface a clear retryable error instead of a stuck spinner.
         scope.launch(Dispatchers.IO) {
-            while (isActive) {
-                try {
-                    refreshActive()
-                } catch (_: Exception) {
+            try {
+                dao.getActive().forEach { entity ->
+                    dao.update(
+                        entity.copy(
+                            status = DownloadStatus.FAILED,
+                            error = "Download interrupted. Tap Retry to start it again."
+                        )
+                    )
                 }
-                delay(750)
+            } catch (_: Exception) {
             }
         }
     }
@@ -121,7 +151,7 @@ class DownloadManager(
         _pending.value = null
     }
 
-    private suspend fun proceed(info: PendingDownload, settings: com.hyperbrowser.app.data.BrowserSettings) {
+    private suspend fun proceed(info: PendingDownload, settings: BrowserSettings) {
         if (settings.wifiOnlyDownloads && !SecurityManager.isUnmeteredConnection(app)) {
             emitEvent("Wi-Fi only downloads is enabled. Connect to Wi-Fi or change it in Settings.")
             return
@@ -146,208 +176,315 @@ class DownloadManager(
         ) {
             requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS))
         }
-        enqueueNow(info, settings)
+        withContext(Dispatchers.IO) { startDownload(info, settings) }
     }
 
     private suspend fun requestPermissions(permissions: Array<String>): Map<String, Boolean> {
-        return kotlinx.coroutines.suspendCancellableCoroutine { cont ->
+        return suspendCancellableCoroutine { cont ->
             permissionBridge.request(permissions) { result ->
                 if (cont.isActive) cont.resumeWith(Result.success(result))
             }
         }
     }
 
-    private suspend fun enqueueNow(info: PendingDownload, settings: com.hyperbrowser.app.data.BrowserSettings) {
-        var fileName = info.suggestedName?.takeIf { it.isNotBlank() }?.let { SecurityManager.sanitizeFileName(it) }
+    private suspend fun startDownload(info: PendingDownload, settings: BrowserSettings) {
+        val baseName = info.suggestedName?.takeIf { it.isNotBlank() }
+            ?.let { SecurityManager.sanitizeFileName(it) }
             ?: SecurityManager.normalizeFileName(info.url, info.contentDisposition, info.mimeType.ifBlank { null })
-        if (dao.countWithNamePrefix(fileName) > 0) {
-            val dot = fileName.lastIndexOf('.')
-            fileName = if (dot > 0) {
-                fileName.substring(0, dot) + "_" + (System.currentTimeMillis() % 100000) + fileName.substring(dot)
-            } else {
-                fileName + "_" + (System.currentTimeMillis() % 100000)
-            }
-        }
+        val fileName = uniqueName(baseName)
         val mime = SecurityManager.mimeForFileName(fileName, info.mimeType.ifBlank { null })
 
-        val storage = Environment.getExternalStorageDirectory()
-        return try {
-            val available = try { StatFs(storage.absolutePath).availableBytes } catch (_: Exception) { Long.MAX_VALUE }
-            if (info.contentLength > 0 && info.contentLength > available) {
-                emitEvent("Not enough storage space for $fileName")
+        val available = try {
+            StatFs(Environment.getExternalStorageDirectory().absolutePath).availableBytes
+        } catch (_: Exception) {
+            Long.MAX_VALUE
+        }
+        if (info.contentLength > 0 && info.contentLength > available) {
+            emitEvent("Not enough storage space for $fileName")
+            return
+        }
+
+        val destination = when (settings.downloadLocation) {
+            DownloadLocation.PUBLIC_DOWNLOADS -> DestinationType.PUBLIC
+            DownloadLocation.APP_STORAGE -> DestinationType.APP
+            DownloadLocation.CUSTOM_FOLDER -> DestinationType.CUSTOM
+        }
+
+        if (destination == DestinationType.CUSTOM) {
+            val tree = DocumentFile.fromTreeUri(app, Uri.parse(settings.downloadTreeUri))
+            if (tree == null || !tree.canWrite()) {
+                emitEvent("Cannot write to the selected download folder")
                 return
             }
-            val request = SystemDownloadManager.Request(Uri.parse(info.url))
-            request.setMimeType(mime)
-            request.setTitle(fileName)
-            request.setDescription("Hyper Browser download")
-            request.setAllowedOverMetered(true)
-            request.setAllowedOverRoaming(true)
-            request.setNotificationVisibility(
-                if (settings.downloadNotifications) SystemDownloadManager.Request.VISIBILITY_VISIBLE
-                else SystemDownloadManager.Request.VISIBILITY_HIDDEN
-            )
-            if (info.userAgent.isNotBlank()) request.addRequestHeader("User-Agent", info.userAgent)
-            if (info.referer.isNotBlank()) request.addRequestHeader("Referer", info.referer)
+        }
+
+        val entity = DownloadEntity(
+            systemId = 0L,
+            url = info.url,
+            fileName = fileName,
+            mimeType = mime,
+            totalBytes = if (info.contentLength > 0) info.contentLength else -1L,
+            downloadedBytes = 0L,
+            status = DownloadStatus.RUNNING,
+            destination = destination,
+            safTreeUri = if (destination == DestinationType.CUSTOM) settings.downloadTreeUri else null,
+            createdAt = System.currentTimeMillis()
+        )
+        val id = dao.insert(entity)
+        _progress.value = _progress.value + (id to DownloadProgress(0L, entity.totalBytes, DownloadStatus.RUNNING))
+        emitEvent("Download started: $fileName")
+
+        val job = scope.launch(Dispatchers.IO) {
+            runDownload(id, info, settings, entity)
+        }
+        jobs[id] = job
+        job.invokeOnCompletion { jobs.remove(id) }
+    }
+
+    private suspend fun uniqueName(raw: String): String {
+        var candidate = raw
+        val dot = candidate.lastIndexOf('.')
+        val stem = if (dot > 0) candidate.substring(0, dot) else candidate
+        val ext = if (dot > 0) candidate.substring(dot) else ""
+        var index = 1
+        while (true) {
+            val taken = try {
+                dao.countWithNamePrefix(candidate) > 0
+            } catch (_: Exception) {
+                false
+            } || publicFileExists(candidate) || appFileExists(candidate)
+            if (!taken) return candidate
+            candidate = "${stem}_$index$ext"
+            index++
+        }
+    }
+
+    private fun appFileExists(name: String): Boolean = try {
+        val dir = app.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: app.filesDir
+        File(dir, name).exists()
+    } catch (_: Exception) {
+        false
+    }
+
+    private fun publicFileExists(name: String): Boolean {
+        if (Build.VERSION.SDK_INT >= 29) return false
+        return try {
+            File(publicDownloadDir(), name).exists()
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun publicDownloadDir(): File =
+        File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "HyperBrowser")
+
+    private suspend fun runDownload(
+        id: Long,
+        info: PendingDownload,
+        settings: BrowserSettings,
+        initial: DownloadEntity
+    ) {
+        var snapshot = initial
+        var output: OutputStream? = null
+        var mediaUri: Uri? = null
+        var fileTarget: File? = null
+        var safDocUri: Uri? = null
+        var finished = false
+        try {
+            val requestBuilder = Request.Builder()
+                .url(info.url)
+                .header("User-Agent", info.userAgent.ifBlank { MOBILE_USER_AGENT })
+                .header("Accept", "*/*")
+            if (info.referer.isNotBlank()) requestBuilder.header("Referer", info.referer)
             try {
                 CookieManager.getInstance().getCookie(info.url)?.let { cookie ->
-                    request.addRequestHeader("Cookie", cookie)
+                    requestBuilder.header("Cookie", cookie)
                 }
             } catch (_: Exception) {
             }
 
-            var destination = DestinationType.PUBLIC
-            var localPath: String? = null
-            var localUri: String? = null
-            var safTreeUri: String? = null
-            var safDocUri: String? = null
-
-            when (settings.downloadLocation) {
-                DownloadLocation.PUBLIC_DOWNLOADS -> {
-                    destination = DestinationType.PUBLIC
-                    request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "HyperBrowser/$fileName")
-                    localPath = File(
-                        Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
-                        "HyperBrowser/$fileName"
-                    ).absolutePath
+            client.newCall(requestBuilder.build()).execute().use { response ->
+                if (!response.isSuccessful) {
+                    throw IOException("Server returned HTTP ${response.code}")
                 }
-                DownloadLocation.APP_STORAGE -> {
-                    destination = DestinationType.APP
-                    request.setDestinationInExternalFilesDir(app, Environment.DIRECTORY_DOWNLOADS, fileName)
-                    val dir = app.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: app.filesDir
-                    val file = File(dir, fileName)
-                    localPath = file.absolutePath
-                    localUri = try {
-                        FileProvider.getUriForFile(app, "${app.packageName}.files", file).toString()
+                val body = response.body ?: throw IOException("Empty response from server")
+                val total = body.contentLength().takeIf { it > 0 } ?: info.contentLength
+                if (total > 0 && snapshot.totalBytes != total) {
+                    snapshot = snapshot.copy(totalBytes = total)
+                    dao.update(snapshot)
+                }
+
+                when (snapshot.destination) {
+                    DestinationType.PUBLIC -> {
+                        if (Build.VERSION.SDK_INT >= 29) {
+                            val values = ContentValues().apply {
+                                put(MediaStore.Downloads.DISPLAY_NAME, snapshot.fileName)
+                                put(MediaStore.Downloads.MIME_TYPE, snapshot.mimeType)
+                                put(MediaStore.Downloads.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/HyperBrowser")
+                                put(MediaStore.Downloads.IS_PENDING, 1)
+                            }
+                            val uri = app.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                                ?: throw IOException("Could not create the file in Downloads")
+                            mediaUri = uri
+                            output = app.contentResolver.openOutputStream(uri)
+                                ?: throw IOException("Could not open the Downloads file for writing")
+                        } else {
+                            val dir = publicDownloadDir()
+                            if (!dir.exists() && !dir.mkdirs()) {
+                                throw IOException("Could not create the Downloads folder")
+                            }
+                            val file = File(dir, snapshot.fileName)
+                            fileTarget = file
+                            output = file.outputStream()
+                        }
+                    }
+                    DestinationType.APP -> {
+                        val dir = app.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: app.filesDir
+                        if (!dir.exists()) dir.mkdirs()
+                        val file = File(dir, snapshot.fileName)
+                        fileTarget = file
+                        output = file.outputStream()
+                    }
+                    DestinationType.CUSTOM -> {
+                        val tree = DocumentFile.fromTreeUri(app, Uri.parse(settings.downloadTreeUri))
+                            ?: throw IOException("The selected download folder is no longer available")
+                        val doc = tree.createFile(snapshot.mimeType, snapshot.fileName)
+                            ?: tree.createFile("application/octet-stream", snapshot.fileName)
+                            ?: throw IOException("Could not create the file in the selected folder")
+                        safDocUri = doc.uri
+                        output = app.contentResolver.openOutputStream(doc.uri, "w")
+                            ?: throw IOException("Could not open the selected folder for writing")
+                    }
+                }
+
+                var downloaded = 0L
+                var lastUpdate = 0L
+                body.byteStream().use { input ->
+                    val sink = output ?: throw IOException("Could not open the destination file")
+                    sink.use { out ->
+                        val buffer = ByteArray(64 * 1024)
+                        while (true) {
+                            coroutineContext.ensureActive()
+                            val read = input.read(buffer)
+                            if (read == -1) break
+                            out.write(buffer, 0, read)
+                            downloaded += read
+                            val now = SystemClock.elapsedRealtime()
+                            if (now - lastUpdate >= 350L) {
+                                lastUpdate = now
+                                _progress.value = _progress.value + (
+                                    id to DownloadProgress(downloaded, total, DownloadStatus.RUNNING)
+                                    )
+                                snapshot = snapshot.copy(
+                                    downloadedBytes = downloaded,
+                                    totalBytes = if (total > 0) total else snapshot.totalBytes
+                                )
+                                try {
+                                    dao.update(snapshot)
+                                } catch (_: Exception) {
+                                }
+                            }
+                        }
+                        out.flush()
+                    }
+                    output = null
+                }
+
+                mediaUri?.let { uri ->
+                    val values = ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }
+                    try {
+                        app.contentResolver.update(uri, values, null, null)
+                    } catch (_: Exception) {
+                    }
+                }
+                fileTarget?.let { file ->
+                    try {
+                        MediaScannerConnection.scanFile(
+                            app,
+                            arrayOf(file.absolutePath),
+                            arrayOf(snapshot.mimeType),
+                            null
+                        )
+                    } catch (_: Exception) {
+                    }
+                }
+
+                val localUri = when {
+                    mediaUri != null -> mediaUri.toString()
+                    safDocUri != null -> safDocUri.toString()
+                    fileTarget != null -> try {
+                        FileProvider.getUriForFile(app, "${app.packageName}.files", fileTarget!!).toString()
                     } catch (_: Exception) {
                         null
                     }
+                    else -> null
                 }
-                DownloadLocation.CUSTOM_FOLDER -> {
-                    destination = DestinationType.CUSTOM
-                    val tree = DocumentFile.fromTreeUri(app, Uri.parse(settings.downloadTreeUri))
-                    if (tree == null || !tree.canWrite()) {
-                        emitEvent("Cannot write to the selected download folder")
-                        return
-                    }
-                    val doc = tree.createFile(mime, fileName) ?: tree.createFile("application/octet-stream", fileName)
-                    if (doc == null) {
-                        emitEvent("Could not create the file in the selected folder")
-                        return
-                    }
-                    safTreeUri = tree.uri.toString()
-                    safDocUri = doc.uri.toString()
-                    val tmpDirName = ".saf_tmp"
-                    request.setDestinationInExternalFilesDir(app, Environment.DIRECTORY_DOWNLOADS, "$tmpDirName/$fileName")
-                    localPath = File(
-                        app.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: app.filesDir,
-                        "$tmpDirName/$fileName"
-                    ).absolutePath
-                }
-            }
 
-            val systemId = system.enqueue(request)
-            if (systemId <= 0) {
-                emitEvent("Unable to start download")
-                return
+                snapshot = snapshot.copy(
+                    status = DownloadStatus.COMPLETED,
+                    downloadedBytes = if (downloaded > 0) downloaded else snapshot.downloadedBytes,
+                    totalBytes = if (total > 0) total else snapshot.totalBytes,
+                    localUri = localUri,
+                    localPath = fileTarget?.absolutePath,
+                    completedAt = System.currentTimeMillis(),
+                    error = null
+                )
+                dao.update(snapshot)
+                _progress.value = _progress.value - id
+                notifyIfEnabled(snapshot)
+                finished = true
+                emitEvent("Downloaded: ${snapshot.fileName}")
             }
-            val entity = DownloadEntity(
-                systemId = systemId,
-                url = info.url,
-                fileName = fileName,
-                mimeType = mime,
-                totalBytes = if (info.contentLength > 0) info.contentLength else -1L,
-                downloadedBytes = 0L,
-                status = DownloadStatus.RUNNING,
-                localUri = localUri,
-                localPath = localPath,
-                safTreeUri = safTreeUri,
-                safDocUri = safDocUri,
-                destination = destination,
-                createdAt = System.currentTimeMillis()
-            )
-            val id = dao.insert(entity)
-            _progress.value = _progress.value + (id to DownloadProgress(0L, entity.totalBytes, DownloadStatus.RUNNING))
-            emitEvent("Download started: $fileName")
-        } catch (e: Exception) {
-            emitEvent("Download failed: ${e.message ?: "unknown error"}")
-        }
-    }
-
-    fun syncNow() {
-        scope.launch(Dispatchers.IO) {
+        } catch (canceled: CancellationException) {
+            throw canceled
+        } catch (error: Exception) {
+            val message = friendlyError(error)
             try {
-                refreshActive()
+                val current = dao.getById(id) ?: snapshot
+                snapshot = current.copy(
+                    status = DownloadStatus.FAILED,
+                    error = message,
+                    downloadedBytes = current.downloadedBytes
+                )
+                dao.update(snapshot)
+                _progress.value = _progress.value - id
+                notifyIfEnabled(snapshot)
             } catch (_: Exception) {
             }
-        }
-    }
-
-    private suspend fun refreshActive() {
-        mutex.withLock {
-            val active = dao.getActive()
-            if (active.isEmpty()) return
-            val currentProgress = _progress.value.toMutableMap()
-            for (entity in active) {
-                val cursor = try {
-                    system.query(SystemDownloadManager.Query().setFilterById(entity.systemId))
-                } catch (_: Exception) {
-                    null
-                }
-                try {
-                    if (cursor == null || !cursor.moveToFirst()) {
-                        val updated = entity.copy(status = DownloadStatus.FAILED, error = "Download was removed by the system")
-                        dao.update(updated)
-                        currentProgress.remove(entity.id)
-                        notifyIfEnabled(updated)
-                    } else {
-                        val status = cursor.getInt(cursor.getColumnIndexOrThrow(SystemDownloadManager.COLUMN_STATUS))
-                        val downloaded = cursor.getLong(cursor.getColumnIndexOrThrow(SystemDownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR))
-                        val total = cursor.getLong(cursor.getColumnIndexOrThrow(SystemDownloadManager.COLUMN_TOTAL_SIZE_BYTES))
-                        val reason = cursor.getInt(cursor.getColumnIndexOrThrow(SystemDownloadManager.COLUMN_REASON))
-                        when (status) {
-                            SystemDownloadManager.STATUS_RUNNING, SystemDownloadManager.STATUS_PENDING, SystemDownloadManager.STATUS_PAUSED -> {
-                                currentProgress[entity.id] = DownloadProgress(
-                                    downloaded.coerceAtLeast(0L),
-                                    total,
-                                    if (status == SystemDownloadManager.STATUS_PAUSED) "PAUSED" else "RUNNING"
-                                )
-                                if (total > 0 && entity.totalBytes != total) {
-                                    dao.update(entity.copy(totalBytes = total))
-                                }
-                            }
-                            SystemDownloadManager.STATUS_SUCCESSFUL -> {
-                                currentProgress.remove(entity.id)
-                                val withBytes = entity.copy(
-                                    downloadedBytes = if (total > 0) total else downloaded.coerceAtLeast(0L),
-                                    totalBytes = if (total > 0) total else entity.totalBytes
-                                )
-                                val finished = finalizeSuccess(withBytes)
-                                dao.update(finished)
-                                notifyIfEnabled(finished)
-                            }
-                            SystemDownloadManager.STATUS_FAILED -> {
-                                currentProgress.remove(entity.id)
-                                val message = reasonText(reason)
-                                val finished = entity.copy(
-                                    status = DownloadStatus.FAILED,
-                                    error = message,
-                                    downloadedBytes = downloaded.coerceAtLeast(0L)
-                                )
-                                dao.update(finished)
-                                notifyIfEnabled(finished)
-                            }
-                        }
-                    }
-                } finally {
+            emitEvent("Download failed: $message")
+        } finally {
+            try {
+                output?.close()
+            } catch (_: Exception) {
+            }
+            if (!finished) {
+                mediaUri?.let { uri ->
                     try {
-                        cursor?.close()
+                        app.contentResolver.delete(uri, null, null)
+                    } catch (_: Exception) {
+                    }
+                }
+                fileTarget?.let { file ->
+                    try {
+                        file.delete()
+                    } catch (_: Exception) {
+                    }
+                }
+                safDocUri?.let { uri ->
+                    try {
+                        DocumentFile.fromSingleUri(app, uri)?.delete()
                     } catch (_: Exception) {
                     }
                 }
             }
-            _progress.value = currentProgress
         }
+    }
+
+    private fun friendlyError(error: Exception): String = when (error) {
+        is UnknownHostException -> "No internet connection or the server could not be reached"
+        is SocketTimeoutException -> "Connection timed out. Check your network and try again."
+        is SSLException -> "Secure connection failed (SSL error)"
+        else -> error.message?.takeIf { it.isNotBlank() } ?: "Download failed"
     }
 
     private suspend fun notifyIfEnabled(entity: DownloadEntity) {
@@ -360,85 +497,36 @@ class DownloadManager(
         }
     }
 
-    private fun finalizeSuccess(entity: DownloadEntity): DownloadEntity {
-        return try {
-            when (entity.destination) {
-                DestinationType.CUSTOM -> {
-                    val docUri = entity.safDocUri
-                    val tmpPath = entity.localPath
-                    if (docUri == null || tmpPath == null) {
-                        entity.copy(status = DownloadStatus.FAILED, error = "Temporary file missing")
-                    } else {
-                        val tmpFile = File(tmpPath)
-                        if (!tmpFile.exists()) {
-                            entity.copy(status = DownloadStatus.FAILED, error = "Temporary file missing")
-                        } else {
-                            app.contentResolver.openOutputStream(Uri.parse(docUri), "w")?.use { out ->
-                                tmpFile.inputStream().use { input -> input.copyTo(out) }
-                            } ?: throw IllegalStateException("Cannot open destination document")
-                            try {
-                                tmpFile.delete()
-                            } catch (_: Exception) {
-                            }
-                            entity.copy(
-                                status = DownloadStatus.COMPLETED,
-                                localUri = docUri,
-                                localPath = null,
-                                completedAt = System.currentTimeMillis()
-                            )
-                        }
-                    }
-                }
-                DestinationType.APP -> {
-                    val uri = entity.localUri ?: entity.localPath?.let { path ->
-                        try {
-                            FileProvider.getUriForFile(app, "${app.packageName}.files", File(path)).toString()
-                        } catch (_: Exception) {
-                            null
-                        }
-                    }
-                    entity.copy(
-                        status = DownloadStatus.COMPLETED,
-                        localUri = uri,
-                        completedAt = System.currentTimeMillis()
-                    )
-                }
-                else -> {
-                    val uri = try {
-                        system.getUriForDownloadedFile(entity.systemId)?.toString()
-                    } catch (_: Exception) {
-                        null
-                    }
-                    entity.copy(
-                        status = DownloadStatus.COMPLETED,
-                        localUri = uri ?: entity.localUri,
-                        completedAt = System.currentTimeMillis()
-                    )
-                }
-            }
-        } catch (e: Exception) {
-            entity.copy(status = DownloadStatus.FAILED, error = "Could not save file: ${e.message ?: "unknown error"}")
+    fun retry(record: DownloadEntity) {
+        scope.launch {
+            jobs[record.id]?.cancelAndJoin()
+            jobs.remove(record.id)
+            _progress.value = _progress.value - record.id
+            dao.deleteById(record.id)
+            cleanupFile(record)
+            proceed(
+                PendingDownload(
+                    url = record.url,
+                    userAgent = MOBILE_USER_AGENT,
+                    mimeType = record.mimeType,
+                    suggestedName = record.fileName
+                ),
+                preferences.current()
+            )
         }
     }
 
-    private fun reasonText(reason: Int): String = when (reason) {
-        SystemDownloadManager.ERROR_INSUFFICIENT_SPACE -> "Not enough storage space"
-        SystemDownloadManager.ERROR_DEVICE_NOT_FOUND -> "Storage unavailable"
-        SystemDownloadManager.ERROR_FILE_ALREADY_EXISTS -> "File already exists"
-        SystemDownloadManager.ERROR_CANNOT_RESUME -> "Cannot resume download"
-        SystemDownloadManager.ERROR_TOO_MANY_REDIRECTS -> "Too many redirects"
-        SystemDownloadManager.ERROR_HTTP_DATA_ERROR -> "Network error"
-        SystemDownloadManager.ERROR_FILE_ERROR -> "File error"
-        SystemDownloadManager.ERROR_UNHANDLED_HTTP_CODE -> "Server error"
-        else -> "Download failed (code $reason)"
+    fun syncNow() {
+        // Downloads run inside the app process; no system polling is required.
     }
 
     fun cancel(record: DownloadEntity) {
         scope.launch(Dispatchers.IO) {
             try {
-                system.remove(record.systemId)
+                jobs[record.id]?.cancelAndJoin()
             } catch (_: Exception) {
             }
+            jobs.remove(record.id)
             cleanupFile(record)
             dao.deleteById(record.id)
             _progress.value = _progress.value - record.id
@@ -448,6 +536,8 @@ class DownloadManager(
 
     fun delete(record: DownloadEntity) {
         scope.launch(Dispatchers.IO) {
+            jobs[record.id]?.cancel()
+            jobs.remove(record.id)
             cleanupFile(record)
             dao.deleteById(record.id)
             _progress.value = _progress.value - record.id
@@ -457,6 +547,8 @@ class DownloadManager(
 
     fun deleteAll() {
         scope.launch(Dispatchers.IO) {
+            jobs.values.forEach { it.cancel() }
+            jobs.clear()
             val all = dao.getAll()
             all.forEach { cleanupFile(it) }
             dao.clearAll()
@@ -466,59 +558,49 @@ class DownloadManager(
     }
 
     private fun cleanupFile(record: DownloadEntity) {
-        record.safDocUri?.let { uri ->
+        record.localUri?.let { raw ->
             try {
-                val doc = DocumentFile.fromSingleUri(app, Uri.parse(uri))
-                doc?.delete()
+                val uri = Uri.parse(raw)
+                if (uri.scheme == "content") {
+                    app.contentResolver.delete(uri, null, null)
+                }
             } catch (_: Exception) {
             }
         }
-        if (record.destination == DestinationType.APP || record.destination == DestinationType.CUSTOM) {
-            record.localPath?.let { path ->
-                try {
-                    File(path).delete()
-                } catch (_: Exception) {
-                }
+        record.safDocUri?.let { raw ->
+            try {
+                DocumentFile.fromSingleUri(app, Uri.parse(raw))?.delete()
+            } catch (_: Exception) {
             }
         }
-        if (record.destination == DestinationType.PUBLIC) {
-            record.localPath?.let { path ->
-                try {
-                    if (Build.VERSION.SDK_INT <= 28) File(path).delete()
-                } catch (_: Exception) {
-                }
+        record.localPath?.let { path ->
+            try {
+                val file = File(path)
+                if (file.exists()) file.delete()
+            } catch (_: Exception) {
             }
-            if (Build.VERSION.SDK_INT >= 29) {
-                try {
-                    app.contentResolver.delete(
-                        MediaStore.Downloads.EXTERNAL_CONTENT_URI,
-                        "${MediaStore.Downloads.DISPLAY_NAME} = ? AND ${MediaStore.Downloads.RELATIVE_PATH} LIKE ?",
-                        arrayOf(record.fileName, "Download/HyperBrowser%")
-                    )
-                } catch (_: Exception) {
-                }
-            }
-        }
-        try {
-            system.remove(record.systemId)
-        } catch (_: Exception) {
         }
     }
 
     private fun resolveUri(record: DownloadEntity): Uri? {
         if (record.status != DownloadStatus.COMPLETED) return null
-        if (record.destination == DestinationType.PUBLIC) {
+        record.localUri?.let { raw ->
             try {
-                system.getUriForDownloadedFile(record.systemId)?.let { return it }
+                return Uri.parse(raw)
             } catch (_: Exception) {
             }
         }
-        val raw = record.localUri ?: return null
-        return try {
-            Uri.parse(raw)
-        } catch (_: Exception) {
-            null
+        record.localPath?.let { path ->
+            val file = File(path)
+            if (file.exists()) {
+                return try {
+                    FileProvider.getUriForFile(app, "${app.packageName}.files", file)
+                } catch (_: Exception) {
+                    null
+                }
+            }
         }
+        return null
     }
 
     fun open(context: Context, record: DownloadEntity) {
@@ -527,9 +609,14 @@ class DownloadManager(
             emitEvent(if (record.status == DownloadStatus.COMPLETED) "File is no longer available" else "Download is not finished yet")
             return
         }
+        val mime = if (record.fileName.endsWith(".apk", true)) {
+            "application/vnd.android.package-archive"
+        } else {
+            record.mimeType
+        }
         try {
             val intent = Intent(Intent.ACTION_VIEW).apply {
-                setDataAndType(uri, record.mimeType)
+                setDataAndType(uri, mime)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             context.startActivity(intent)
@@ -579,11 +666,20 @@ class DownloadManager(
                     }
                 }
                 try {
-                    context.startActivity(Intent(SystemDownloadManager.ACTION_VIEW_DOWNLOADS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    context.startActivity(
+                        Intent(android.app.DownloadManager.ACTION_VIEW_DOWNLOADS)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
                 } catch (_: Exception) {
                     emitEvent("Unable to open the downloads folder")
                 }
             }
         }
+    }
+
+    companion object {
+        private const val MOBILE_USER_AGENT =
+            "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) " +
+                "Chrome/131.0.0.0 Mobile Safari/537.36"
     }
 }

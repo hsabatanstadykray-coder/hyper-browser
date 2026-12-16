@@ -57,18 +57,18 @@ jobs:
       - name: Prepare release files
         run: |
           mkdir -p dist
-          cp app/build/outputs/apk/release/app-release.apk dist/HyperBrowser-1.0.0.apk
-          cp dist/HyperBrowser-1.0.0.apk dist/HyperBrowser.apk
-          cp app/build/outputs/bundle/release/app-release.aab dist/HyperBrowser-1.0.0.aab
-          (cd dist && sha256sum HyperBrowser-1.0.0.apk HyperBrowser-1.0.0.aab > SHA256SUMS.txt)
+          cp app/build/outputs/apk/release/app-release.apk dist/HyperBrowser-1.0.1.apk
+          cp dist/HyperBrowser-1.0.1.apk dist/HyperBrowser.apk
+          cp app/build/outputs/bundle/release/app-release.aab dist/HyperBrowser-1.0.1.aab
+          (cd dist && sha256sum HyperBrowser-1.0.1.apk HyperBrowser-1.0.1.aab > SHA256SUMS.txt)
           ls -lh dist
           cat dist/SHA256SUMS.txt
 
       - name: Verify APK signature and manifest
         run: |
           BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
-          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs dist/HyperBrowser-1.0.0.apk
-          "$BUILD_TOOLS/aapt" dump badging dist/HyperBrowser-1.0.0.apk | head -20
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs dist/HyperBrowser-1.0.1.apk
+          "$BUILD_TOOLS/aapt" dump badging dist/HyperBrowser-1.0.1.apk | head -20
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
@@ -82,17 +82,23 @@ jobs:
         if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: Hyper Browser 1.0.0 — APK
+          tag_name: v1.0.1
+          name: Hyper Browser 1.0.1 — APK
           make_latest: true
           body: |
-            ## Hyper Browser 1.0.0
+            ## Hyper Browser 1.0.1
 
             متصفح أندرويد أصلي مبني بالكامل بـ Kotlin وJetpack Compose مع محرك WebView حقيقي.
 
-            - **HyperBrowser-1.0.0.apk** — ملف APK موقّع وجاهز للتثبيت المباشر (Android 8.0+).
-            - **HyperBrowser-1.0.0.aab** — حزمة Android App Bundle للنشر على Google Play.
+            - **HyperBrowser-1.0.1.apk** — ملف APK موقّع وجاهز للتثبيت المباشر (Android 8.0+).
+            - **HyperBrowser-1.0.1.aab** — حزمة Android App Bundle للنشر على Google Play.
             - **SHA256SUMS.txt** — بصمات التحقق من سلامة الملفات.
+
+            ### إصلاح التنزيلات في 1.0.1
+            - محرك تنزيل جديد مدمج داخل التطبيق (OkHttp + MediaStore) بدلاً من مدير التنزيلات في النظام.
+            - إصلاح فشل التنزيل «code 1000» وتعطّل التنزيلات على بعض الأجهزة.
+            - شريط تقدم حقيقي، إعادة المحاولة بضغطة واحدة، واستئناف التنزيلات المتوقفة.
+            - تنزيل ملفات APK إلى مجلد Download/HyperBrowser ثم فتح مثبّت الحزم مباشرة.
 
             ### الميزات الرئيسية
             - واجهة داكنة نيون (بنفسجي/أزرق) مع شاشة بداية متحركة (كوكب + صاروخ + شعار).
@@ -105,7 +111,7 @@ jobs:
             - مانع إعلانات مدمج، إعدادات محفوظة (DataStore)، أذونات المواقع، تخصيص المظهر.
             - المتصفح لا يتجاوز أخطاء شهادات SSL أبداً.
           files: |
-            dist/HyperBrowser-1.0.0.apk
+            dist/HyperBrowser-1.0.1.apk
             dist/HyperBrowser.apk
-            dist/HyperBrowser-1.0.0.aab
+            dist/HyperBrowser-1.0.1.aab
             dist/SHA256SUMS.txt
