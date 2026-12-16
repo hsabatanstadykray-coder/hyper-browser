@@ -4,11 +4,9 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.booleanOrNull
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
-import androidx.datastore.preferences.core.stringOrNull
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
@@ -120,6 +118,12 @@ class BrowserPreferences(context: Context) {
         .map { p -> p.toSettings() }
 
     suspend fun current(): BrowserSettings = settings.first()
+
+    private fun Preferences.stringOrNull(key: Preferences.Key<String>): String? =
+        if (contains(key)) this[key] else null
+
+    private fun Preferences.booleanOrNull(key: Preferences.Key<Boolean>): Boolean? =
+        if (contains(key)) this[key] else null
 
     private fun Preferences.toSettings(): BrowserSettings = BrowserSettings(
         themeMode = enumOf(stringOrNull(K.THEME), ThemeMode.DARK),
