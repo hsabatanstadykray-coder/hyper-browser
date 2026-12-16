@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="logoTitle logoDesc">
+  <title id="logoTitle">Hyper Browser</title>
+  <desc id="logoDesc">شعار Hyper Browser: مربع بنفسجي متدرج مع صاعقة بيضاء ومدار فضائي.</desc>
+  <defs>
+    <linearGradient id="hyperBg" x1="8" y1="4" x2="58" y2="62" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#D21BFF"/>
+      <stop offset=".45" stop-color="#8B20FF"/>
+      <stop offset="1" stop-color="#176BFF"/>
+    </linearGradient>
+    <linearGradient id="boltShine" x1="22" y1="12" x2="42" y2="52" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#EAD8FF"/>
+    </linearGradient>
+    <radialGradient id="innerGlow" cx="0" cy="0" r="1" gradientTransform="translate(22 16) rotate(47) scale(47)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="17" fill="url(#hyperBg)"/>
+  <rect x="2" y="2" width="60" height="60" rx="17" fill="url(#innerGlow)"/>
+  <rect x="2.7" y="2.7" width="58.6" height="58.6" rx="16.5" fill="none" stroke="#FFFFFF" stroke-opacity=".22" stroke-width="1.2"/>
+  <ellipse cx="32" cy="32" rx="24" ry="8" transform="rotate(-26 32 32)" fill="none" stroke="#FFFFFF" stroke-opacity=".34" stroke-width="1.6"/>
+  <path d="M36.8 10.5 18.5 34.8h10.8L25.4 53.5l19.6-26.2H34.2z" fill="url(#boltShine)"/>
+</svg>

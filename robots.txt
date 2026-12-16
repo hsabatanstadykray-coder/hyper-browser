@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hsabatanstadykray-coder.github.io/hyper-browser/sitemap.xml

@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hyper Browser 1.0.1 — متصفح أندرويد أصلي بـ Kotlin وJetpack Compose</title>
+  <meta name="description" content="Hyper Browser 1.0.1: متصفح أندرويد أصلي مبني بالكامل بـ Kotlin وJetpack Compose مع محرك WebView حقيقي. حمّل APK موقّعاً وجاهزاً للتثبيت المباشر (Android 8.0+) مع إصلاح التنزيلات الجديد.">
+  <meta name="theme-color" content="#050510">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://hsabatanstadykray-coder.github.io/hyper-browser/">
+
+  <link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Hyper Browser">
+  <meta property="og:locale" content="ar_AR">
+  <meta property="og:title" content="Hyper Browser 1.0.1 — سريع. آمن. خاص.">
+  <meta property="og:description" content="متصفح أندرويد أصلي مبني بالكامل بـ Kotlin وJetpack Compose مع محرك WebView حقيقي. حمّل APK موقّعاً وجاهزاً للتثبيت المباشر.">
+  <meta property="og:url" content="https://hsabatanstadykray-coder.github.io/hyper-browser/">
+  <meta property="og:image" content="https://hsabatanstadykray-coder.github.io/hyper-browser/assets/img/og-cover.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hyper Browser 1.0.1 — Native Android Browser">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Hyper Browser 1.0.1 — سريع. آمن. خاص.">
+  <meta name="twitter:description" content="متصفح أندرويد أصلي بـ Kotlin وJetpack Compose مع محرك WebView حقيقي وإصلاح شامل للتنزيلات.">
+  <meta name="twitter:image" content="https://hsabatanstadykray-coder.github.io/hyper-browser/assets/img/og-cover.jpg">
+
+  <link rel="preload" href="assets/fonts/ibm-plex-arabic-400-arabic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/ibm-plex-arabic-600-arabic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/sora-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/img/screens/02-home.webp" as="image" type="image/webp">
+  <link rel="stylesheet" href="assets/css/style.css">
+
+  <script>if ('IntersectionObserver' in window) document.documentElement.classList.add('js');</script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Hyper Browser",
+    "softwareVersion": "1.0.1",
+    "operatingSystem": "Android 8.0+",
+    "applicationCategory": "BrowserApplication",
+    "description": "متصفح أندرويد أصلي مبني بالكامل بـ Kotlin وJetpack Compose مع محرك WebView حقيقي.",
+    "downloadUrl": "https://github.com/hsabatanstadykray-coder/hyper-browser/releases/download/v1.0.1/HyperBrowser-1.0.1.apk",
+    "installUrl": "https://github.com/hsabatanstadykray-coder/hyper-browser/releases/download/v1.0.1/HyperBrowser-1.0.1.apk",
+    "fileSize": "11.7MB",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "author": { "@type": "Organization", "name": "Hyper Browser", "url": "https://github.com/hsabatanstadykray-coder/hyper-browser" }
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">تخطَّ إلى المحتوى الرئيسي</a>
+
+  <!-- ===================== Header ===================== -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="Hyper Browser — العودة إلى الأعلى">
+        <img src="assets/img/logo.svg" width="42" height="42" alt="">
+        <span class="brand-text">
+          <span class="brand-name latin" dir="ltr">Hyper <em>Browser</em></span>
+          <span class="brand-ver">الإصدار 1.0.1</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="التنقل الرئيسي">
+        <a href="#download">التحميل</a>
+        <a href="#whats-new">الجديد في 1.0.1</a>
+        <a href="#features">الميزات</a>
+        <a href="#gallery">معرض الشاشات</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="btn btn-primary btn-sm header-cta" href="https://github.com/hsabatanstadykray-coder/hyper-browser/releases/download/v1.0.1/HyperBrowser-1.0.1.apk" download target="_blank" rel="noopener" data-download-apk>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          <span>تحميل APK</span>
+        </a>
+        <button class="nav-toggle" type="button" aria-controls="mobile-nav" aria-expanded="false" aria-label="فتح قائمة التنقل">
+          <svg class="icon icon-menu" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <svg class="icon icon-close" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <nav class="mobile-nav" id="mobile-nav" aria-label="قائمة التنقل للجوال">
+      <a href="#download">التحميل</a>
+      <a href="#whats-new">الجديد في 1.0.1</a>
+      <a href="#features">الميزات</a>
+      <a href="#gallery">معرض الشاشات</a>
+      <a class="btn btn-primary mobile-cta" href="https://github.com/hsabatanstadykray-coder/hyper-browser/releases/download/v1.0.1/HyperBrowser-1.0.1.apk" download target="_blank" rel="noopener" data-download-apk>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        <span>تحميل Hyper Browser 1.0.1</span>
+      </a>
+      <p class="mobile-note">APK موقّع • Android 8.0+ • 11.7 MB</p>
+    </nav>
+  </header>
+  <button class="nav-scrim" type="button" tabindex="-1" aria-label="إغلاق القائمة"></button>
+
+  <main id="main">
+    <!-- ===================== Hero ===================== -->
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero-bg" aria-hidden="true">
+        <span class="orb orb-1"></span>
+        <span class="orb orb-2"></span>
+        <span class="orb orb-3"></span>
+        <span class="hero-grid-lines"></span>
+        <span class="hero-stars"></span>
+      </div>
+
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="hero-badges reveal">
+            <span class="badge badge-live"><i class="pulse-dot" aria-hidden="true"></i> الإصدار 1.0.1 متاح الآن</span>
+            <span class="badge">APK موقّع • Android 8.0+</span>
+          </div>
+
+          <p class="hero-kicker reveal"><span class="kicker-line" aria-hidden="true"></span> سريع · آمن · خاص <span class="latin" dir="ltr">/ FAST · SECURE · PRIVATE</span></p>
+
+          <h1 class="hero-title reveal" id="hero-title">
+            <span class="hero-brand latin" dir="ltr">Hyper <span class="grad">Browser</span></span>
+            <span class="hero-version">
+              <span class="ver-chip latin" dir="ltr">1.0.1</span>
+              <span class="ver-label">الإصدار الأحدث — جاهز للتحميل</span>
+            </span>
+          </h1>
+
+          <p class="hero-desc reveal">متصفح أندرويد أصلي مبني بالكامل بـ <strong>Kotlin</strong> و<strong>Jetpack Compose</strong> مع محرك <strong>WebView</strong> حقيقي.</p>
+          <p class="hero-sub reveal">واجهة نيون بنفسجية، شريط عنوان ذكي، تصفح خاص معزول، وتنزيلات أعدنا بناءها من الصفر في 1.0.1. تجربة تصفح عربية مصممة حتى آخر تفصيل — سريعة، آمنة، وخاصة.</p>
+
+          <div class="hero-actions reveal">
+            <a class="btn btn-primary btn-lg" href="https://github.com/hsabatanstadykray-coder/hyper-browser/releases/download/v1.0.1/HyperBrowser-1.0.1.apk" download target="_blank" rel="noopener" data-download-apk>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              <span>تحميل APK</span>
+              <span class="btn-meta latin" dir="ltr">1.0.1</span>
+            </a>
+            <a class="btn btn-ghost btn-lg" href="#features">
+              <span>اكتشف الميزات</span>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16m0 0 6-6m-6 6-6-6"/></svg>
+            </a>
+          </div>
+
+          <ul class="hero-points reveal" aria-label="أبرز المزايا">
+            <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.2 4.2L19 6.8"/></svg> APK موقّع وجاهز للتثبيت</li>
+            <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.2 4.2L19 6.8"/></svg> مانع إعلانات مدمج</li>
+            <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.2 4.2L19 6.8"/></svg> لا يتجاوز أخطاء شهادات SSL أبداً</li>
+          </ul>
+        </div>
+
+        <div class="hero-visual reveal" aria-label="لقطة من الشاشة الرئيسية لتطبيق Hyper Browser">
+          <span class="hero-orbit orbit-a" aria-hidden="true"></span>
+          <span class="hero-orbit orbit-b" aria-hidden="true"></span>
+          <span class="hero-glow" aria-hidden="true"></span>
+
+          <div class="phone-stage">
+            <div class="phone-frame">
+              <div class="phone-screen">
+                <img src="assets/img/screens/02-home.webp" width="251" height="534" alt="الشاشة الرئيسية في Hyper Browser: شريط عنوان ذكي واختصارات سريعة وبطاقة Browse Faster" fetchpriority="high" decoding="async">
+              </div>
+            </div>
+          </div>
+
+          <div class="floating-chip chip-1">
+            <span class="chip-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.5 3 7.6 7 9 4-1.4 7-4.5 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <span><span class="chip-title">خصوصية كاملة</span><span class="chip-sub">Incognito معزول</span></span>
+          </div>
+          <div class="floating-chip chip-2">
+            <span class="chip-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12L13 2Z"/></svg></span>
+            <span><span class="chip-title">WebView حقيقي</span><span class="chip-sub">سرعة أصلية</span></span>
+          </div>
+          <div class="floating-chip chip-3">
+            <span class="chip-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>
+            <span><span class="chip-title">تنزيلات ذكية</span><span class="chip-sub">إصلاح code 1000</span></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="container">
+        <div class="stats-grid" aria-label="Hyper Browser 1.0.1 في أرقام">
+          <div class="stat-card reveal" style="--d:.05s">
+            <span class="stat-value latin" dir="ltr">1.0.1</span>
+            <span class="stat-label">الإصدار الحالي</span>
+          </div>
+          <div class="stat-card reveal" style="--d:.12s">
+            <span class="stat-value latin" dir="ltr">Android 8.0+</span>
+            <span class="stat-label">الحد الأدنى للتوافق</span>
+          </div>
+          <div class="stat-card reveal" style="--d:.19s">
+            <span class="stat-value latin" dir="ltr">APK + AAB</span>
+            <span class="stat-label">صيغ التثبيت والنشر</span>
+          </div>
+          <div class="stat-card reveal" style="--d:.26s">
+            <span class="stat-value latin" dir="ltr">100%</span>
+            <span class="stat-label">Kotlin · Jetpack Compose</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== Download ===================== -->
+    <section class="section" id="download" aria-labelledby="download-title">
+      <div class="container">
+        <header class="section-head reveal">
+          <span class="eyebrow">التحميل</span>
+          <h2 class="section-title" id="download-title">جاهز للانطلاق مع <span class="grad-text">الإصدار 1.0.1</span></h2>
+          <p class="section-lead">حمّل Hyper Browser مباشرة من GitHub Releases. ملف APK موقّع وجاهز للتثبيت، بدون خطوات معقدة، ويعمل على Android 8.0 وأحدث.</p>
+        </header>
+
+        <div class="download-card reveal">
+          <div class="download-main">
+            <span class="badge badge-live"><i class="pulse-dot" aria-hidden="true"></i> أحدث إصدار متاح</span>
+            <h3 class="download-title latin" dir="ltr">Hyper Browser <span class="grad-text">1.0.1</span></h3>
+            <p class="download-copy">تنزيلات تعمل كما يجب، تصفح خاص في عملية معزولة، وواجهة نيون أنيقة — كل ذلك في ملف APK واحد موقّع وجاهز للتثبيت المباشر.</p>
+
+            <div class="download-actions">
+              <a class="btn btn-primary btn-xl download-btn" href="https://github.com/hsabatanstadykray-coder/hyper-browser/releases/download/v1.0.1/HyperBrowser-1.0.1.apk" download="HyperBrowser-1.0.1.apk" target="_blank" rel="noopener" data-download-apk>
+                <span class="dl-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>
+                <span class="dl-text">
+                  <strong>تحميل APK</strong>
+                  <small class="latin" dir="ltr">HyperBrowser-1.0.1.apk · 11.7 MB</small>
+                </span>
+                <svg class="icon dl-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5m0 0 6-6m-6 6 6 6"/></svg>
+              </a>
+              <a class="btn btn-ghost btn-md" href="https://github.com/hsabatanstadykray-coder/hyper-browser/releases/tag/v1.0.1" target="_blank" rel="noopener">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 19c-4 1.2-4-2-5.5-2.5M15 21v-3.4c0-.9.1-1.3-.5-1.9 3-.3 6.2-1.5 6.2-6.8a5.3 5.3 0 0 0-1.4-3.7 4.9 4.9 0 0 0-.1-3.7s-1.1-.4-3.7 1.4a12.8 12.8 0 0 0-6.8 0C5.1 1.1 4 1.5 4 1.5a4.9 4.9 0 0 0-.1 3.7A5.3 5.3 0 0 0 2.5 9c0 5.3 3.2 6.5 6.2 6.8-.5.5-.5 1-.5 1.9V21" transform="translate(0 1)"/></svg>
+                <span>صفحة الإصدار على GitHub</span>
+              </a>
+            </div>
+
+            <p class="download-note">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.5 3 7.6 7 9 4-1.4 7-4.5 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+              <span>APK موقّع • تثبيت مباشر • Android 8.0+</span>
+            </p>
+
+            <div class="download-cta-row">
+              <a class="btn btn-soft btn-md" href="https://github.com/hsabatanstadykray-coder/hyper-browser/releases/download/v1.0.1/HyperBrowser-1.0.1.aab" target="_blank" rel="noopener">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg>
+                <span>تنزيل AAB</span>
+              </a>
+              <a class="btn btn-soft btn-md" href="https://github.com/hsabatanstadykray-coder/hyper-browser/releases/download/v1.0.1/SHA256SUMS.txt" target="_blank" rel="noopener">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.5 3 7.6 7 9 4-1.4 7-4.5 7-9V6l-7-3Z"/><path d="M9 12h6M9 15h4"/></svg>
+                <span>SHA256SUMS.txt</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="download-files">
+            <div class="files-head">
+              <div>
+                <span class="files-kicker">ملفات الإصدار</span>
+                <h3>كل ما تحتاجه للتحقق والتثبيت</h3>
+              </div>
+              <span class="tag latin" dir="ltr">v1.0.1</span>
+            </div>
+
+            <ul class="file-list">
+              <li class="file-item">
+                <span class="file-icon file-icon-apk" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M9 14h6M9 17h4"/></svg></span>
+                <div class="file-info">
+                  <code class="file-name" dir="ltr">HyperBrowser-1.0.1.apk</code>
+                  <p>ملف APK موقّع وجاهز للتثبيت المباشر (Android 8.0+).</p>
+                </div>
+                <span class="file-size latin" dir="ltr">11.7 MB</span>
+              </li>
+              <li class="file-item">
+                <span class="file-icon file-icon-aab" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg></span>
+                <div class="file-info">
+                  <code class="file-name" dir="ltr">HyperBrowser-1.0.1.aab</code>
+                  <p>حزمة Android App Bundle للنشر على Google Play.</p>
+                </div>
+                <span class="file-size latin" dir="ltr">11.4 MB</span>
+              </li>
+              <li class="file-item">
+                <span class="file-icon file-icon-sha" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 7.6 7 9 4-1.4 7-4.5 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+                <div class="file-info">
+                  <code class="file-name" dir="ltr">SHA256SUMS.txt</code>
+                  <p>بصمات التحقق من سلامة الملفات.</p>
+                </div>
+                <span class="file-size latin" dir="ltr">TXT</span>
+              </li>
+            </ul>
+
+            <details class="checksum-box">
+              <summary>
+                <span class="checksum-summary-title"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg> عرض بصمات SHA-256 للتحقق من السلامة</span>
+                <svg class="icon chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
+              </summary>
+              <div class="checksum-body">
+                <div class="checksum-row">
+                  <span class="checksum-label latin" dir="ltr">HyperBrowser-1.0.1.apk</span>
+                  <code class="checksum-hash" dir="ltr">be644c800bed0a7672dbb2190026ab42bd3f191474866a201d3990e1ce95b4e8</code>
+                  <button class="copy-btn" type="button" data-copy="be644c800bed0a7672dbb2190026ab42bd3f191474866a201d3990e1ce95b4e8" aria-label="نسخ بصمة ملف APK">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    <span>نسخ</span>
+                  </button>
+                </div>
+                <div class="checksum-row">
+                  <span class="checksum-label latin" dir="ltr">HyperBrowser-1.0.1.aab</span>
+                  <code class="checksum-hash" dir="ltr">5cb067e2ba3dac6d9f1e7498d1c8138827a4d1447615c92ff8f55e6ebfa40c79</code>
+                  <button class="copy-btn" type="button" data-copy="5cb067e2ba3dac6d9f1e7498d1c8138827a4d1447615c92ff8f55e6ebfa40c79" aria-label="نسخ بصمة ملف AAB">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    <span>نسخ</span>
+                  </button>
+                </div>
+                <p class="checksum-hint">قارن البصمة الظاهرة هنا مع الملف الرسمي <a href="https://github.com/hsabatanstadykray-coder/hyper-browser/releases/download/v1.0.1/SHA256SUMS.txt" target="_blank" rel="noopener">SHA256SUMS.txt</a> بعد التحميل.</p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- ===================== What's new ===================== -->
+    <section class="section section-whats-new" id="whats-new" aria-labelledby="whats-new-title">
+      <div class="container">
+        <header class="section-head reveal">
+          <span class="eyebrow">الجديد في 1.0.1</span>
+          <h2 class="section-title" id="whats-new-title">إصلاح التنزيلات في <span class="grad-text">1.0.1</span></h2>
+          <p class="section-lead">أعدنا بناء تجربة التنزيل من الأساس: محرك مدمج، تقدم حقيقي، واستئناف يعمل — بدون أخطاء «code 1000».</p>
+        </header>
+
+        <div class="fix-layout">
+          <div class="fix-list">
+            <article class="fix-item reveal">
+              <span class="fix-num latin" dir="ltr">01</span>
+              <div class="fix-content">
+                <h3>محرك تنزيل جديد</h3>
+                <p>محرك تنزيل جديد مدمج داخل التطبيق (OkHttp + MediaStore) بدلاً من مدير التنزيلات في النظام.</p>
+              </div>
+              <span class="fix-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3v10m0 0 4-4m-4 4-4-4"/><path d="M5 16v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg></span>
+            </article>
+
+            <article class="fix-item reveal" style="--d:.06s">
+              <span class="fix-num latin" dir="ltr">02</span>
+              <div class="fix-content">
+                <h3>وداعاً للخطأ 1000</h3>
+                <p>إصلاح فشل التنزيل «code 1000» وتعطّل التنزيلات على بعض الأجهزة.</p>
+              </div>
+              <span class="fix-icon fix-icon-success" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 7.6 7 9 4-1.4 7-4.5 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+            </article>
+
+            <article class="fix-item reveal" style="--d:.12s">
+              <span class="fix-num latin" dir="ltr">03</span>
+              <div class="fix-content">
+                <h3>تحكم كامل أثناء التنزيل</h3>
+                <p>شريط تقدم حقيقي، إعادة المحاولة بضغطة واحدة، واستئناف التنزيلات المتوقفة.</p>
+              </div>
+              <span class="fix-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M4 17V7m0 10h16M8 11v6m4-9v9m4-4v4"/></svg></span>
+            </article>
+
+            <article class="fix-item reveal" style="--d:.18s">
+              <span class="fix-num latin" dir="ltr">04</span>
+              <div class="fix-content">
+                <h3>تثبيت مباشر بعد التنزيل</h3>
+                <p>تنزيل ملفات APK إلى مجلد Download/HyperBrowser ثم فتح مثبّت الحزم مباشرة.</p>
+              </div>
+              <span class="fix-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 7.6 7 9 4-1.4 7-4.5 7-9V6l-7-3Z"/><path d="M9 12h6M12 9v6"/></svg></span>
+            </article>
+          </div>
+
+          <div class="fix-visual reveal">
+            <div class="downloader-mock">
+              <span class="fixed-badge"><span class="pulse-dot" aria-hidden="true"></span> code 1000 — تم الإصلاح</span>
+
+              <div class="mock-head">
+                <div class="mock-title">
+                  <span class="mock-title-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3v10m0 0 4-4m-4 4-4-4"/><path d="M5 16v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg></span>
+                  <span>مركز التنزيلات</span>
+                </div>
+                <span class="mock-count latin" dir="ltr">3 files</span>
+              </div>
+
+              <div class="mock-file">
+                <span class="mock-file-icon mock-file-apk" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5"/></svg></span>
+                <div class="mock-file-info">
+                  <div class="mock-file-row"><span class="mock-file-name" dir="ltr">HyperBrowser-1.0.1.apk</span><span class="mock-state mock-state-done">مكتمل</span></div>
+                  <div class="progress"><span style="--val:100%"></span></div>
+                  <div class="mock-file-meta"><span>Download/HyperBrowser</span><span class="latin" dir="ltr">11.7 MB</span></div>
+                </div>
+                <span class="mock-check" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 6.8"/></svg></span>
+              </div>
+
+              <div class="mock-file">
+                <span class="mock-file-icon mock-file-video" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3V9Z"/></svg></span>
+                <div class="mock-file-info">
+                  <div class="mock-file-row"><span class="mock-file-name" dir="ltr">Video-Player.mp4</span><span class="mock-state">68%</span></div>
+                  <div class="progress progress-live"><span style="--val:68%"></span></div>
+                  <div class="mock-file-meta"><span>جارٍ التنزيل…</span><span class="latin" dir="ltr">2.1 MB/s</span></div>
+                </div>
+                <span class="mock-action" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></span>
+              </div>
+
+              <div class="mock-file">
+                <span class="mock-file-icon mock-file-doc" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M9 13h6M9 16h4"/></svg></span>
+                <div class="mock-file-info">
+                  <div class="mock-file-row"><span class="mock-file-name" dir="ltr">Document.pdf</span><span class="mock-state mock-state-paused">متوقف مؤقتاً</span></div>
+                  <div class="progress progress-paused"><span style="--val:42%"></span></div>
+                  <div class="mock-file-meta"><span>اضغط للاستئناف</span><span class="latin" dir="ltr">1.2 MB</span></div>
+                </div>
+                <span class="mock-action" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7V5Z"/></svg></span>
+              </div>
+
+              <div class="mock-foot">
+                <span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 7.6 7 9 4-1.4 7-4.5 7-9V6l-7-3Z"/></svg> محرك OkHttp + MediaStore</span>
+                <span class="mock-foot-badge">APK جاهز</span>
+              </div>
+            </div>
+            <p class="mock-caption">معاينة توضيحية لواجهة التنزيلات الجديدة.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== Features ===================== -->
+    <section class="section section-features" id="features" aria-labelledby="features-title">
+      <div class="container">
+        <header class="section-head reveal">
+          <span class="eyebrow">الميزات الرئيسية</span>
+          <h2 class="section-title" id="features-title">كل ما تحتاجه، <span class="grad-text">في متصفح واحد</span></h2>
+          <p class="section-lead">من أول شاشة بداية إلى آخر تنزيل، كل تفصيل مصمم ليكون أسرع وأكثر خصوصية وأجمل في الاستخدام.</p>
+        </header>
+
+        <div class="features-grid">
+          <article class="feature-card reveal">
+            <span class="feature-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/><path d="M12 12v9"/></svg></span>
+            <h3>واجهة نيون داكنة</h3>
+            <p>واجهة داكنة نيون (بنفسجي/أزرق) مع شاشة بداية متحركة (كوكب + صاروخ + شعار).</p>
+          </article>
+
+          <article class="feature-card reveal" style="--d:.05s">
+            <span class="feature-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/><path d="M8 9h6M8 12h4"/></svg></span>
+            <h3>شريط عنوان ذكي</h3>
+            <p>شريط عنوان ذكي: اكتشاف الروابط، بحث، اقتراحات مباشرة، اقتراحات من السجل، صوت، لصق، مسح.</p>
+          </article>
+
+          <article class="feature-card reveal" style="--d:.1s">
+            <span class="feature-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="M17.5 14v7M14 17.5h7"/></svg></span>
+            <h3>اختصاراتك على طريقتك</h3>
+            <p>اختصارات قابلة للتعديل وإعادة الترتيب (Google، YouTube، Facebook، X، Instagram، TikTok، WhatsApp، Amazon).</p>
+          </article>
+
+          <article class="feature-card reveal" style="--d:.15s">
+            <span class="feature-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/><path d="M7 13h4M7 16h7"/></svg></span>
+            <h3>متصفح كامل</h3>
+            <p>متصفح كامل: تبويبات متعددة، سجل، تقدم التحميل، وضع سطح المكتب، بحث داخل الصفحة، ترجمة، طباعة، مشاركة، إضافة للشاشة الرئيسية.</p>
+          </article>
+
+          <article class="feature-card reveal" style="--d:.2s">
+            <span class="feature-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M4 10h16l-2-4H6l-2 4Z"/><path d="M4 10v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/><circle cx="8" cy="14" r="1.5"/><circle cx="16" cy="14" r="1.5"/><path d="M9.5 14h5"/></svg></span>
+            <h3>تصفح خاص Incognito</h3>
+            <p>تصفح خاص Incognito في عملية معزولة مع مسح كامل للبيانات عند الإغلاق.</p>
+          </article>
+
+          <article class="feature-card reveal" style="--d:.25s">
+            <span class="feature-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3v10m0 0 4-4m-4 4-4-4"/><path d="M5 16v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/><path d="M17 3h.01"/></svg></span>
+            <h3>مدير تحميل حقيقي</h3>
+            <p>مدير تحميل حقيقي (DownloadManager) مع إشعارات ودعم مجلد مخصص عبر SAF.</p>
+          </article>
+
+          <article class="feature-card reveal" style="--d:.3s">
+            <span class="feature-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4V4Z"/><path d="M9 8h6M9 11h4"/></svg></span>
+            <h3>مكتبتك الخاصة</h3>
+            <p>إشارات مرجعية ومجلدات، سجل بحث وتنظيف حسب الفترة الزمنية.</p>
+          </article>
+
+          <article class="feature-card reveal" style="--d:.35s">
+            <span class="feature-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="7" cy="17" r="2.2"/></svg></span>
+            <h3>تحكم كامل وإعدادات ذكية</h3>
+            <p>مانع إعلانات مدمج، إعدادات محفوظة (DataStore)، أذونات المواقع، تخصيص المظهر.</p>
+          </article>
+        </div>
+
+        <div class="ssl-banner reveal">
+          <span class="ssl-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 7.6 7 9 4-1.4 7-4.5 7-9V6l-7-3Z"/><rect x="9" y="11" width="6" height="5" rx="1"/><path d="M10.5 11V9.8a1.5 1.5 0 0 1 3 0V11"/></svg></span>
+          <div class="ssl-copy">
+            <span class="ssl-label">أمان بلا تنازلات</span>
+            <p>المتصفح لا يتجاوز أخطاء شهادات SSL أبداً.</p>
+          </div>
+          <span class="ssl-chip latin" dir="ltr">SSL / TLS</span>
+        </div>
+
+        <div class="tech-strip reveal" aria-label="التقنيات المستخدمة">
+          <span class="tech-title">مبني بتقنيات حديثة</span>
+          <ul class="tech-list">
+            <li>Kotlin 2.0.21</li>
+            <li>Jetpack Compose</li>
+            <li>Material 3</li>
+            <li>Android WebView</li>
+            <li>OkHttp</li>
+            <li>Room</li>
+            <li>DataStore</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== Gallery ===================== -->
+    <section class="section section-gallery" id="gallery" aria-labelledby="gallery-title">
+      <div class="container">
+        <header class="section-head reveal">
+          <span class="eyebrow">معرض الشاشات</span>
+          <h2 class="section-title" id="gallery-title">ثماني شاشات، <span class="grad-text">تجربة واحدة متكاملة</span></h2>
+          <p class="section-lead">كل لقطة بمفردها، واحدة تلو الأخرى — من شاشة البداية إلى الإعدادات وحول التطبيق. اضغط على أي صورة لعرضها بالحجم الكامل.</p>
+        </header>
+
+        <div class="screens">
+          <article class="screen-card reveal" data-screen data-title="شاشة البداية" data-desc="شاشة بداية متحركة بكوكب مضيء، صاروخ ينطلق في مدار، وشعار Hyper Browser مع شريط تحميل أنيق." data-img="assets/img/screens/01-splash.webp">
+            <button class="screen-media" type="button" aria-label="تكبير صورة شاشة البداية">
+              <span class="screen-glow" aria-hidden="true"></span>
+              <span class="screen-frame">
+                <img src="assets/img/screens/01-splash.webp" width="231" height="534" alt="شاشة البداية في Hyper Browser: كوكب مضيء وصاروخ ينطلق في مدار مع شعار Hyper Browser وشريط تحميل." loading="lazy" decoding="async">
+              </span>
+              <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4M11 8v6M8 11h6"/></svg> اضغط للتكبير</span>
+            </button>
+            <div class="screen-info">
+              <div class="screen-top"><span class="screen-count latin" dir="ltr">01 <span>/ 08</span></span><span class="screen-tag">البداية</span></div>
+              <h3>شاشة البداية</h3>
+              <p class="screen-lead">انطلاق نحو الفضاء.</p>
+              <p class="screen-desc">شاشة بداية متحركة بكوكب مضيء، صاروخ ينطلق في مدار، وشعار Hyper Browser مع شريط تحميل أنيق.</p>
+              <ul class="screen-points"><li>كوكب + صاروخ</li><li>شعار متحرك</li><li>شريط تحميل</li></ul>
+            </div>
+          </article>
+
+          <article class="screen-card reveal" data-screen data-title="الرئيسية" data-desc="شريط عنوان ذكي، اختصارات سريعة قابلة للتعديل، بطاقة ترويجية ووصول فوري للمتصفح." data-img="assets/img/screens/02-home.webp">
+            <button class="screen-media" type="button" aria-label="تكبير صورة الشاشة الرئيسية">
+              <span class="screen-glow" aria-hidden="true"></span>
+              <span class="screen-frame">
+                <img src="assets/img/screens/02-home.webp" width="251" height="534" alt="الشاشة الرئيسية في Hyper Browser: شريط عنوان ذكي واختصارات سريعة وبطاقة Browse Faster مع شريط التنقل السفلي." loading="lazy" decoding="async">
+              </span>
+              <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4M11 8v6M8 11h6"/></svg> اضغط للتكبير</span>
+            </button>
+            <div class="screen-info">
+              <div class="screen-top"><span class="screen-count latin" dir="ltr">02 <span>/ 08</span></span><span class="screen-tag">الرئيسية</span></div>
+              <h3>الرئيسية</h3>
+              <p class="screen-lead">كل شيء في لمحة.</p>
+              <p class="screen-desc">شريط عنوان ذكي، اختصارات سريعة قابلة للتعديل، بطاقة ترويجية ووصول فوري للمتصفح.</p>
+              <ul class="screen-points"><li>بحث ذكي</li><li>اختصارات سريعة</li><li>Quick Access</li></ul>
+            </div>
+          </article>
+
+          <article class="screen-card reveal" data-screen data-title="التبويبات" data-desc="بدّل بين صفحاتك المفتوحة، أغلق تبويباً أو أنشئ تبويباً جديداً بضغطة واحدة." data-img="assets/img/screens/03-tabs.webp">
+            <button class="screen-media" type="button" aria-label="تكبير صورة شاشة التبويبات">
+              <span class="screen-glow" aria-hidden="true"></span>
+              <span class="screen-frame">
+                <img src="assets/img/screens/03-tabs.webp" width="232" height="534" alt="شاشة التبويبات في Hyper Browser: قائمة التبويبات المفتوحة مع أزرار الإغلاق وزر New Tab." loading="lazy" decoding="async">
+              </span>
+              <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4M11 8v6M8 11h6"/></svg> اضغط للتكبير</span>
+            </button>
+            <div class="screen-info">
+              <div class="screen-top"><span class="screen-count latin" dir="ltr">03 <span>/ 08</span></span><span class="screen-tag">التبويبات</span></div>
+              <h3>التبويبات</h3>
+              <p class="screen-lead">تبويباتك تحت السيطرة.</p>
+              <p class="screen-desc">بدّل بين صفحاتك المفتوحة، أغلق تبويباً أو أنشئ تبويباً جديداً بضغطة واحدة.</p>
+              <ul class="screen-points"><li>تبويبات متعددة</li><li>إغلاق سريع</li><li>New Tab</li></ul>
+            </div>
+          </article>
+
+          <article class="screen-card reveal" data-screen data-title="التصفح الخاص" data-desc="وضع Incognito في عملية معزولة، مع مسح كامل لبيانات التصفح عند الإغلاق." data-img="assets/img/screens/04-incognito.webp">
+            <button class="screen-media" type="button" aria-label="تكبير صورة شاشة التصفح الخاص">
+              <span class="screen-glow" aria-hidden="true"></span>
+              <span class="screen-frame">
+                <img src="assets/img/screens/04-incognito.webp" width="219" height="534" alt="شاشة التصفح الخاص Incognito في Hyper Browser مع زر Start Incognito." loading="lazy" decoding="async">
+              </span>
+              <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4M11 8v6M8 11h6"/></svg> اضغط للتكبير</span>
+            </button>
+            <div class="screen-info">
+              <div class="screen-top"><span class="screen-count latin" dir="ltr">04 <span>/ 08</span></span><span class="screen-tag">الخصوصية</span></div>
+              <h3>التصفح الخاص</h3>
+              <p class="screen-lead">خصوصية بلا آثار.</p>
+              <p class="screen-desc">وضع Incognito في عملية معزولة، مع مسح كامل لبيانات التصفح عند الإغلاق.</p>
+              <ul class="screen-points"><li>Incognito</li><li>عملية معزولة</li><li>مسح تلقائي</li></ul>
+            </div>
+          </article>
+
+          <article class="screen-card is-short reveal" data-screen data-title="التنزيلات" data-desc="شريط تقدم واضح، حالة كل تنزيل، إيقاف مؤقت واستئناف، وإصلاح شامل لمشكلة code 1000 في 1.0.1." data-img="assets/img/screens/05-downloads.webp">
+            <button class="screen-media" type="button" aria-label="تكبير صورة شاشة التنزيلات">
+              <span class="screen-glow" aria-hidden="true"></span>
+              <span class="screen-frame">
+                <img src="assets/img/screens/05-downloads.webp" width="228" height="411" alt="شاشة التنزيلات في Hyper Browser: ملفات مكتملة وأخرى قيد التنزيل مع أشرطة التقدم وزر Clear All." loading="lazy" decoding="async">
+              </span>
+              <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4M11 8v6M8 11h6"/></svg> اضغط للتكبير</span>
+            </button>
+            <div class="screen-info">
+              <div class="screen-top"><span class="screen-count latin" dir="ltr">05 <span>/ 08</span></span><span class="screen-tag">الجديد</span></div>
+              <h3>التنزيلات</h3>
+              <p class="screen-lead">تقدم حقيقي لكل ملف.</p>
+              <p class="screen-desc">شريط تقدم واضح، حالة كل تنزيل، إيقاف مؤقت واستئناف، وإصلاح شامل لمشكلة code 1000 في 1.0.1.</p>
+              <ul class="screen-points"><li>OkHttp + MediaStore</li><li>استئناف</li><li>code 1000</li></ul>
+            </div>
+          </article>
+
+          <article class="screen-card is-short reveal" data-screen data-title="الإشارات المرجعية" data-desc="احفظ صفحاتك، نظّمها في مجلدات، وابحث فيها متى شئت." data-img="assets/img/screens/06-bookmarks.webp">
+            <button class="screen-media" type="button" aria-label="تكبير صورة شاشة الإشارات المرجعية">
+              <span class="screen-glow" aria-hidden="true"></span>
+              <span class="screen-frame">
+                <img src="assets/img/screens/06-bookmarks.webp" width="225" height="411" alt="شاشة الإشارات المرجعية في Hyper Browser: قائمة بالمواقع المحفوظة وزر Add Bookmark." loading="lazy" decoding="async">
+              </span>
+              <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4M11 8v6M8 11h6"/></svg> اضغط للتكبير</span>
+            </button>
+            <div class="screen-info">
+              <div class="screen-top"><span class="screen-count latin" dir="ltr">06 <span>/ 08</span></span><span class="screen-tag">المكتبة</span></div>
+              <h3>الإشارات المرجعية</h3>
+              <p class="screen-lead">مواقعك المفضلة دائماً قريبة.</p>
+              <p class="screen-desc">احفظ صفحاتك، نظّمها في مجلدات، وابحث فيها متى شئت.</p>
+              <ul class="screen-points"><li>مجلدات</li><li>بحث</li><li>إضافة مرجعية</li></ul>
+            </div>
+          </article>
+
+          <article class="screen-card is-short reveal" data-screen data-title="الإعدادات" data-desc="إعدادات عامة، خصوصية وأمان، مانع إعلانات، تنزيلات، إشعارات وخيارات متقدمة." data-img="assets/img/screens/07-settings.webp">
+            <button class="screen-media" type="button" aria-label="تكبير صورة شاشة الإعدادات">
+              <span class="screen-glow" aria-hidden="true"></span>
+              <span class="screen-frame">
+                <img src="assets/img/screens/07-settings.webp" width="228" height="411" alt="شاشة الإعدادات في Hyper Browser: الإعدادات العامة والخصوصية والأمان ومانع الإعلانات والتنزيلات والإشعارات." loading="lazy" decoding="async">
+              </span>
+              <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4M11 8v6M8 11h6"/></svg> اضغط للتكبير</span>
+            </button>
+            <div class="screen-info">
+              <div class="screen-top"><span class="screen-count latin" dir="ltr">07 <span>/ 08</span></span><span class="screen-tag">التحكم</span></div>
+              <h3>الإعدادات</h3>
+              <p class="screen-lead">تحكم كامل بتجربتك.</p>
+              <p class="screen-desc">إعدادات عامة، خصوصية وأمان، مانع إعلانات، تنزيلات، إشعارات وخيارات متقدمة.</p>
+              <ul class="screen-points"><li>خصوصية</li><li>مانع إعلانات</li><li>مظهر</li></ul>
+            </div>
+          </article>
+
+          <article class="screen-card is-short reveal" data-screen data-title="حول التطبيق" data-desc="الإصدار، المشاركة، التقييم، التواصل، وسياسات الخصوصية والاستخدام." data-img="assets/img/screens/08-about.webp">
+            <button class="screen-media" type="button" aria-label="تكبير صورة شاشة حول التطبيق">
+              <span class="screen-glow" aria-hidden="true"></span>
+              <span class="screen-frame">
+                <img src="assets/img/screens/08-about.webp" width="213" height="411" alt="شاشة حول التطبيق في Hyper Browser: الإصدار 1.0.0 وأزرار المشاركة والتقييم والتواصل." loading="lazy" decoding="async">
+              </span>
+              <span class="zoom-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4M11 8v6M8 11h6"/></svg> اضغط للتكبير</span>
+            </button>
+            <div class="screen-info">
+              <div class="screen-top"><span class="screen-count latin" dir="ltr">08 <span>/ 08</span></span><span class="screen-tag">التطبيق</span></div>
+              <h3>حول التطبيق</h3>
+              <p class="screen-lead">تعرّف على Hyper Browser.</p>
+              <p class="screen-desc">الإصدار، المشاركة، التقييم، التواصل، وسياسات الخصوصية والاستخدام.</p>
+              <ul class="screen-points"><li>الإصدار</li><li>مشاركة</li><li>تقييم</li></ul>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+    <!-- ===================== Final CTA ===================== -->
+    <section class="section section-cta" aria-labelledby="cta-title">
+      <div class="container">
+        <div class="final-cta reveal">
+          <span class="cta-orb cta-orb-a" aria-hidden="true"></span>
+          <span class="cta-orb cta-orb-b" aria-hidden="true"></span>
+          <span class="cta-ring" aria-hidden="true"></span>
+
+          <img class="cta-logo" src="assets/img/logo.svg" width="78" height="78" alt="" loading="lazy">
+          <span class="badge badge-live"><i class="pulse-dot" aria-hidden="true"></i> الإصدار 1.0.1</span>
+          <h2 id="cta-title">جاهز لتجربة <span class="grad-text latin" dir="ltr">Hyper Browser</span>؟</h2>
+          <p>حمّل الإصدار 1.0.1 الآن — APK موقّع، Android 8.0+، وتجربة تصفح أسرع وأكثر خصوصية.</p>
+          <div class="cta-actions">
+            <a class="btn btn-primary btn-xl" href="https://github.com/hsabatanstadykray-coder/hyper-browser/releases/download/v1.0.1/HyperBrowser-1.0.1.apk" download target="_blank" rel="noopener" data-download-apk>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              <span>تحميل APK</span>
+              <span class="btn-meta latin" dir="ltr">11.7 MB</span>
+            </a>
+            <a class="btn btn-ghost btn-xl" href="https://github.com/hsabatanstadykray-coder/hyper-browser" target="_blank" rel="noopener">
+              <svg class="icon icon-fill" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .8a11.2 11.2 0 0 0-3.5 21.8c.6.1.8-.2.8-.5v-2c-3.1.7-3.8-1.3-3.8-1.3-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.5-.3-5.1-1.3-5.1-5.6 0-1.2.4-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 .9-.3 3.1 1.2a10.7 10.7 0 0 1 5.6 0c2.1-1.5 3.1-1.2 3.1-1.2.6 1.6.2 2.8.1 3.1.7.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.3-5.2 5.6.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.5A11.2 11.2 0 0 0 12 .8Z"/></svg>
+              <span>عرض المشروع</span>
+            </a>
+          </div>
+          <p class="cta-note">لا حاجة إلى حساب • تنزيل مباشر من GitHub Releases • تحقق من SHA-256 قبل التثبيت</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== Footer ===================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="#top" aria-label="Hyper Browser — العودة إلى الأعلى">
+            <img src="assets/img/logo.svg" width="46" height="46" alt="" loading="lazy">
+            <span class="brand-text">
+              <span class="brand-name latin" dir="ltr">Hyper <em>Browser</em></span>
+              <span class="brand-ver">Fast · Secure · Private</span>
+            </span>
+          </a>
+          <p>متصفح أندرويد أصلي مبني بالكامل بـ Kotlin وJetpack Compose مع محرك WebView حقيقي، وتصميم نيون بنفسجي أنيق.</p>
+          <a class="footer-repo" href="https://github.com/hsabatanstadykray-coder/hyper-browser" target="_blank" rel="noopener">
+            <svg class="icon icon-fill" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .8a11.2 11.2 0 0 0-3.5 21.8c.6.1.8-.2.8-.5v-2c-3.1.7-3.8-1.3-3.8-1.3-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.5-.3-5.1-1.3-5.1-5.6 0-1.2.4-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 .9-.3 3.1 1.2a10.7 10.7 0 0 1 5.6 0c2.1-1.5 3.1-1.2 3.1-1.2.6 1.6.2 2.8.1 3.1.7.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.3-5.2 5.6.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.5A11.2 11.2 0 0 0 12 .8Z"/></svg>
+            <span class="latin" dir="ltr">hsabatanstadykray-coder/hyper-browser</span>
+          </a>
+        </div>
+
+        <div class="footer-col">
+          <h3>التطبيق</h3>
+          <ul>
+            <li><a href="#download">التحميل</a></li>
+            <li><a href="#whats-new">الجديد في 1.0.1</a></li>
+            <li><a href="#features">الميزات الرئيسية</a></li>
+            <li><a href="#gallery">معرض الشاشات</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>المصادر</h3>
+          <ul>
+            <li><a href="https://github.com/hsabatanstadykray-coder/hyper-browser" target="_blank" rel="noopener">كود المشروع</a></li>
+            <li><a href="https://github.com/hsabatanstadykray-coder/hyper-browser/releases/tag/v1.0.1" target="_blank" rel="noopener">صفحة الإصدار</a></li>
+            <li><a href="https://github.com/hsabatanstadykray-coder/hyper-browser/releases/download/v1.0.1/SHA256SUMS.txt" target="_blank" rel="noopener">SHA256SUMS.txt</a></li>
+            <li><a href="https://github.com/hsabatanstadykray-coder/hyper-browser/issues" target="_blank" rel="noopener">الإبلاغ عن مشكلة</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>قانوني</h3>
+          <ul>
+            <li><a href="https://github.com/hsabatanstadykray-coder/hyper-browser/blob/main/docs/privacy-policy.md" target="_blank" rel="noopener">سياسة الخصوصية</a></li>
+            <li><a href="https://github.com/hsabatanstadykray-coder/hyper-browser/blob/main/docs/terms-of-service.md" target="_blank" rel="noopener">شروط الاستخدام</a></li>
+            <li><a href="https://github.com/hsabatanstadykray-coder/hyper-browser/blob/main/LICENSE" target="_blank" rel="noopener">الترخيص</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>© 2026 Hyper Browser. جميع الحقوق محفوظة.</p>
+        <p class="footer-tech"><span class="latin" dir="ltr">Kotlin · Jetpack Compose · WebView</span> <span class="dot-sep" aria-hidden="true">•</span> صُنع بعناية للتصفح.</p>
+      </div>
+    </div>
+  </footer>
+
+  <button class="to-top" id="to-top" type="button" aria-label="العودة إلى الأعلى">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20V4m0 0 6 6m-6-6-6 6"/></svg>
+  </button>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="toast-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 6.8"/></svg></span>
+    <span id="toast-text">بدأ تحميل Hyper Browser 1.0.1.</span>
+  </div>
+
+  <!-- ===================== Lightbox ===================== -->
+  <dialog class="lightbox" id="lightbox" aria-labelledby="lightbox-title">
+    <div class="lightbox-inner">
+      <button class="lightbox-close" id="lightbox-close" type="button" aria-label="إغلاق المعاينة">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+      <div class="lightbox-media">
+        <img id="lightbox-image" src="assets/img/screens/02-home.webp" width="251" height="534" alt="">
+      </div>
+      <div class="lightbox-info">
+        <span class="screen-count latin" id="lightbox-count" dir="ltr">02 / 08</span>
+        <h2 id="lightbox-title">الرئيسية</h2>
+        <p id="lightbox-desc">شريط عنوان ذكي، اختصارات سريعة قابلة للتعديل، بطاقة ترويجية ووصول فوري للمتصفح.</p>
+        <div class="lightbox-nav">
+          <button class="btn btn-soft btn-md" id="lightbox-prev" type="button">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></svg>
+            <span>السابق</span>
+          </button>
+          <button class="btn btn-primary btn-md" id="lightbox-next" type="button">
+            <span>التالي</span>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5m0 0 6-6m-6 6 6 6"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="assets/js/main.js" defer></script>
+</body>
+</html>
