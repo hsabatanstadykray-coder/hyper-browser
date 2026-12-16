@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import okhttp3.Call
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
@@ -90,6 +91,7 @@ class DownloadManager(
     val events: SharedFlow<String> = _events
 
     private val jobs = ConcurrentHashMap<Long, Job>()
+    private val calls = ConcurrentHashMap<Long, Call>()
 
     private val client: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(30, TimeUnit.SECONDS)
@@ -303,7 +305,9 @@ class DownloadManager(
             } catch (_: Exception) {
             }
 
-            client.newCall(requestBuilder.build()).execute().use { response ->
+            val call = client.newCall(requestBuilder.build())
+            calls[id] = call
+            call.execute().use { response ->
                 if (!response.isSuccessful) {
                     throw IOException("Server returned HTTP ${response.code}")
                 }
@@ -453,6 +457,7 @@ class DownloadManager(
             }
             emitEvent("Download failed: $message")
         } finally {
+            calls.remove(id)
             try {
                 output?.close()
             } catch (_: Exception) {
@@ -499,6 +504,7 @@ class DownloadManager(
 
     fun retry(record: DownloadEntity) {
         scope.launch {
+            calls[record.id]?.cancel()
             jobs[record.id]?.cancelAndJoin()
             jobs.remove(record.id)
             _progress.value = _progress.value - record.id
@@ -523,6 +529,7 @@ class DownloadManager(
     fun cancel(record: DownloadEntity) {
         scope.launch(Dispatchers.IO) {
             try {
+                calls[record.id]?.cancel()
                 jobs[record.id]?.cancelAndJoin()
             } catch (_: Exception) {
             }
@@ -536,6 +543,7 @@ class DownloadManager(
 
     fun delete(record: DownloadEntity) {
         scope.launch(Dispatchers.IO) {
+            calls[record.id]?.cancel()
             jobs[record.id]?.cancel()
             jobs.remove(record.id)
             cleanupFile(record)
@@ -547,6 +555,8 @@ class DownloadManager(
 
     fun deleteAll() {
         scope.launch(Dispatchers.IO) {
+            calls.values.forEach { it.cancel() }
+            calls.clear()
             jobs.values.forEach { it.cancel() }
             jobs.clear()
             val all = dao.getAll()
