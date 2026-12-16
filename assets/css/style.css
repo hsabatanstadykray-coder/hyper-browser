@@ -121,13 +121,15 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 100px;
   background: var(--bg);
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
   -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  overflow-x: hidden;
+  max-width: 100%;
   color: var(--text);
   background: var(--bg);
   font-family: var(--font-ar);
@@ -137,6 +139,13 @@ body {
   isolation: isolate;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+/* Lock the page horizontally: clip (not hidden) on both roots so nothing can
+   be panned sideways and sticky children keep working. */
+@supports (overflow: clip) {
+  html,
+  body { overflow-x: clip; }
 }
 
 body::before {
@@ -517,6 +526,7 @@ body.nav-open { overflow: hidden; }
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  overflow: clip;
   padding: clamp(122px, 15vh, 168px) 0 26px;
 }
 .hero-bg {
@@ -1291,21 +1301,10 @@ body.nav-open { overflow: hidden; }
   border: 1px solid transparent;
   border-radius: 26px;
   background:
+    radial-gradient(250px 250px at 0% 0%, rgba(139, 32, 255, .2), transparent 72%) padding-box,
     linear-gradient(160deg, rgba(20, 16, 45, .96), rgba(7, 5, 20, .98)) padding-box,
     linear-gradient(135deg, rgba(210, 27, 255, .55), rgba(139, 32, 255, .1) 42%, rgba(23, 107, 255, .45)) border-box;
   box-shadow: 0 36px 90px -35px rgba(139, 32, 255, .55), inset 0 1px 0 rgba(255, 255, 255, .04);
-}
-.downloader-mock::before {
-  content: "";
-  position: absolute;
-  top: -90px;
-  inset-inline-end: -70px;
-  width: 250px;
-  height: 250px;
-  border-radius: 50%;
-  background: rgba(139, 32, 255, .18);
-  filter: blur(50px);
-  pointer-events: none;
 }
 .fixed-badge {
   position: absolute;
@@ -1637,6 +1636,8 @@ body.nav-open { overflow: hidden; }
 /* ---------- Gallery ---------- */
 .section-gallery {
   position: relative;
+  overflow: hidden;
+  overflow: clip;
 }
 .section-gallery::before {
   content: "";
@@ -2206,7 +2207,7 @@ body.lightbox-open { overflow: hidden; }
   .brand img { width: 38px; height: 38px; }
   .brand-name { font-size: 17px; }
   .hero { padding-top: 108px; }
-  .hero-title { font-size: clamp(2.9rem, 13vw, 4.3rem); }
+  .hero-title { font-size: min(4.3rem, 12.4vw); }
   .hero-version { flex-wrap: wrap; gap: 9px; font-size: 11.5px; }
   .ver-label::before { display: none; }
   .hero-desc { font-size: 1.08rem; }
@@ -2279,7 +2280,7 @@ body.lightbox-open { overflow: hidden; }
   .hero-kicker .latin { display: none; }
   .hero-badges { gap: 7px; }
   .badge { font-size: 11.5px; padding: 6px 11px; }
-  .hero-title { font-size: clamp(2.65rem, 13.5vw, 3.6rem); gap: 14px; }
+  .hero-title { font-size: clamp(2.5rem, 12.4vw, 3.6rem); gap: 14px; }
   .ver-chip { font-size: 14px; min-height: 30px; }
   .hero-visual { min-height: 470px; }
   .phone-screen img { width: clamp(195px, 58vw, 235px); }
@@ -2289,6 +2290,9 @@ body.lightbox-open { overflow: hidden; }
   .download-cta-row { flex-direction: column; }
   .download-cta-row .btn { width: 100%; }
   .download-btn .dl-arrow { display: none; }
+  .download-btn { padding-inline: 12px; gap: 10px; }
+  .dl-text { min-width: 0; }
+  .dl-text small { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
   .downloader-mock { padding: 14px; }
   .mock-file { padding: 9px; gap: 8px; }
   .mock-file-name { font-size: 9.5px; }
@@ -2311,7 +2315,7 @@ body.lightbox-open { overflow: hidden; }
 }
 
 @media (max-width: 390px) {
-  .hero-title { font-size: 2.55rem; }
+  .hero-title { font-size: 2.5rem; }
   .hero-version { font-size: 10.5px; }
   .ver-label { display: none; }
   .stat-value { font-size: 1.02rem; }
