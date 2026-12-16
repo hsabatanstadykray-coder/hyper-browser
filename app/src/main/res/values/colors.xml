@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="hyper_bg">#050510</color>
+    <color name="hyper_secondary_bg">#101027</color>
+    <color name="hyper_card">#191936</color>
+    <color name="hyper_primary">#8B20FF</color>
+    <color name="hyper_neon">#B000FF</color>
+    <color name="hyper_blue">#176BFF</color>
+    <color name="hyper_text_primary">#FFFFFF</color>
+    <color name="hyper_text_secondary">#A9A9C4</color>
+    <color name="hyper_success">#00E5A8</color>
+    <color name="hyper_error">#FF426A</color>
+</resources>

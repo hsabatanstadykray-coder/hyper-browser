@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.HyperBrowser" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/hyper_bg</item>
+        <item name="android:colorBackground">@color/hyper_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+        <item name="android:windowContentTransitions">true</item>
+    </style>
+
+    <style name="Theme.HyperBrowser.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/hyper_bg</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_planet</item>
+        <item name="windowSplashScreenAnimationDuration">400</item>
+        <item name="postSplashScreenTheme">@style/Theme.HyperBrowser</item>
+    </style>
+</resources>
